@@ -15,7 +15,7 @@ To use them in a repo, follow INTEGRATION.md: it adds a `make sync-plugins` targ
 Available plugins:
 
 - `jeff-plugin-typescript` — Agents and skills for TypeScript backend, CLI, and library development with modern tooling, strict type checking, and testing requirements.
-- `jeff-plugin-angular` — Agents and skills for Angular frontend development with modern patterns, accessibility, and Tailwind CSS.
+- `jeff-plugin-angular` — Agents and skills for Angular frontend development with modern patterns and Tailwind CSS.
 - `jeff-plugin-python` — Agents and skills for Python development using uv, ruff, and pytest with PEP standards and modern best practices.
 - `jeff-plugin-aws-solution-architect` — Agents and skills for AWS CDK infrastructure, solution architecture, and infrastructure review with TypeScript tooling.
 - `jeff-plugin-golang` — Agents and skills for idiomatic Go development, code review, and project configuration.
