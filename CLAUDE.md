@@ -89,6 +89,16 @@ npx prettier --check .claude/agents/jeff-agent-{tech}-*.md .claude/skills/jeff-s
 
 ---
 
+## Adding a SWE Standard
+
+Standards that apply in every stack live in `.claude/skills/jeff-skill-swe-standards/`. To add one:
+
+- Write it in `references/{topic}.md`: the rule, then the only exceptions allowed
+- Add a row to the table in `SKILL.md`
+- Add the topic and its triggers to the `description` in `SKILL.md`, or the skill won't load for it
+
+---
+
 ## Pre-Commit Checklist
 
 Before committing any new plugin work:
