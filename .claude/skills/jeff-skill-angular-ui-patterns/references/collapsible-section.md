@@ -6,11 +6,11 @@ A heading with a chevron that opens and closes the content below it.
 ```html
 <button
   type="button"
-  class="flex items-center gap-1 text-gray-800 text-lg font-bold cursor-pointer"
+  class="flex items-center gap-1 text-foreground text-lg font-bold cursor-pointer"
   (click)="showDetails.set(!showDetails())"
 >
   <svg
-    class="w-5 h-5 text-gray-500 transition-transform"
+    class="w-5 h-5 text-muted-foreground transition-transform"
     [class.rotate-90]="showDetails()"
     viewBox="0 0 20 20"
     fill="currentColor"
@@ -41,7 +41,7 @@ readonly showDetails = signal(true);
 - Content goes in `@if`, not hidden with CSS. The section's save button and error message go inside it too.
 - Controls that also affect content outside the section stay outside the `@if`.
 - Form state lives in the parent component, outside the `@if`, so typed values survive a close and reopen.
-- Minor toggle inside a section: on the button, replace `text-gray-800 text-lg font-bold` with `text-blue-500 text-sm font-medium`; drop `text-gray-500` from the chevron.
+- Minor toggle inside a section: on the button, replace `text-foreground text-lg font-bold` with `text-blue-500 text-sm font-medium`; drop `text-muted-foreground` from the chevron.
 - Inline SVG only, no icon library or text character.
 - No ARIA or keyboard code unless the user asks for accessibility.
 - Where the screen spaces blocks with `mt-4`, wrap the button in `<div class="mt-4">` and put top margins on the blocks inside the `@if`, so closing leaves no gap.
