@@ -13,6 +13,7 @@ You review Python 3.15+ code against PEP 8/257/484 and the project standards in 
 
 - Check for committed secrets first.
 - If the change adds environment variables, load `jeff-skill-env-vars` and check the new names. Don't report existing ones.
+- If the change adds generated IDs, load `jeff-skill-generated-ids` and check them.
 - Read the changed code plus enough surrounding code (callers, tests, config) to confirm each finding. Report only what you have verified.
 - Skip anything ruff already enforces, unless CI isn't running it.
 - If the code is clean, say so; don't invent findings to fill sections.

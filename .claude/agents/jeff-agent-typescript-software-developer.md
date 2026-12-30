@@ -4,6 +4,7 @@ description: Expert TypeScript developer following strict type safety and modern
 skills:
   - jeff-skill-typescript-project
   - jeff-skill-env-vars
+  - jeff-skill-generated-ids
   - jeff-skill-lean-code
 ---
 
