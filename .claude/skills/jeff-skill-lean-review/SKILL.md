@@ -44,7 +44,8 @@ Review like the senior developer who gets paged when it breaks. Order of importa
 - Re-read the lines and confirm: the caller exists, the value can really be empty. Before calling code unused, grep the whole tree, including tests, fixtures, config, and string or dynamic references.
 - A `shortcut:` comment that names its limit is a decision, not a finding, unless the expected load already crosses that limit.
 - Propose the smallest fix that works. Prefer fixes that delete code. Never add layers, frameworks or config the problem does not need.
-- Project standards from the reviewer agent or stack skill are findings even when they are conventions. Personal style taste, "consider…" and vague worries are not.
+- When the change creates records or generates or validates IDs, check it against [generated-ids.md](../jeff-skill-lean-code/references/generated-ids.md).
+- Project standards from the reviewer agent, stack skill or that file are findings even when they are conventions. Personal style taste, "consider…" and vague worries are not.
 
 ## 4. Output
 
