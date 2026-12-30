@@ -3,6 +3,7 @@ name: jeff-typescript-software-developer
 description: Expert TypeScript developer following strict type safety and modern best practices. Use for TypeScript development (backend, CLI, libraries), testing, refactoring, and debugging.
 skills:
   - jeff-skill-typescript-project
+  - jeff-skill-env-vars
   - jeff-skill-lean-code
 ---
 

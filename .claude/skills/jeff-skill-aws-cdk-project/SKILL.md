@@ -32,7 +32,7 @@ cdk/
 
 - One stack is the norm. If asked for more, confirm it's really needed first.
 - One construct per file. Closely related resources of the same kind (several Lambdas for one feature, related tables) may share a construct; don't mix kinds (Lambda + DynamoDB) in one.
-- Build/deploy arguments (account, region, rate limits, alarm periods, allowed origins, ARNs of external resources) come from `cdk/.env`, documented in `.env.example`.
+- Build/deploy arguments (account, region, rate limits, alarm periods, allowed origins, ARNs of external resources) come from `cdk/.env`, documented in `.env.example`. Name new ones per `jeff-skill-env-vars`; an existing project keeps the names it has, even where the examples below differ.
 
 ## package.json
 
@@ -100,7 +100,7 @@ const app = new cdk.App();
 
 new MyAppStack(app, 'MyAppStack', {
   env: {
-    account: process.env.AWS_ACCOUNT,
+    account: process.env.APP_AWS_ACCOUNT_ID,
     region: process.env.AWS_REGION
   }
 });
@@ -161,7 +161,7 @@ export class MyAppStack extends cdk.Stack {
 // BAD
 const roleArn = 'arn:aws:iam::123456789012:role/MyRole';
 // GOOD
-const roleArn = process.env.MY_ROLE_ARN!;
+const roleArn = process.env.APP_AWS_MY_ROLE_ARN!;
 ```
 
 Names of resources created in this stack may be constants.
@@ -179,7 +179,7 @@ myLambda.role!.addToPrincipalPolicy(
 );
 
 // External resource: import it (name from .env) to get its ARN
-const externalTable = dynamodb.Table.fromTableName(this, 'ExternalTable', process.env.EXTERNAL_TABLE_NAME!);
+const externalTable = dynamodb.Table.fromTableName(this, 'ExternalTable', process.env.APP_AWS_EXTERNAL_TABLE_NAME!);
 myLambda.role!.addToPrincipalPolicy(
   new iam.PolicyStatement({
     sid: 'ExternalTableRead',
@@ -232,7 +232,7 @@ describe('MyAppStack', () => {
 
 ## GitHub Actions
 
-`.github/workflows/cdk.yml`: tests on every PR; tests then deploy on every push to `main`. Authenticate with GitHub OIDC and an IAM role (`AWS_DEPLOY_ROLE_ARN` secret) — never long-lived access keys. Apply the Dependabot guard from `jeff-skill-install-dependabot` to every job.
+`.github/workflows/cdk.yml`: tests on every PR; tests then deploy on every push to `main`. Authenticate with GitHub OIDC and an IAM role (`APP_AWS_DEPLOY_ROLE_ARN` secret) — never long-lived access keys. Apply the Dependabot guard from `jeff-skill-install-dependabot` to every job.
 
 **Pin every action to a commit SHA.** Each `uses:` is `owner/repo@<commit-sha> # <tag>`: replace `<commit-sha>` with the full commit the tag points to — `git ls-remote https://github.com/<owner>/<repo> 'refs/tags/<tag>^{}' refs/tags/<tag> | tail -1 | cut -f1` — and keep the tag comment. A tag can be moved to different code; a commit SHA can't. Dependabot's `github-actions` entry keeps both up to date.
 
@@ -297,12 +297,12 @@ jobs:
           cache-dependency-path: cdk/package-lock.json
       - uses: aws-actions/configure-aws-credentials@<commit-sha> # v6.3.0
         with:
-          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          role-to-assume: ${{ secrets.APP_AWS_DEPLOY_ROLE_ARN }}
           aws-region: us-east-1
       - run: npm ci
       - run: npx cdk deploy --all --require-approval never
         env:
-          AWS_ACCOUNT: ${{ secrets.AWS_ACCOUNT }}
+          APP_AWS_ACCOUNT_ID: ${{ secrets.APP_AWS_ACCOUNT_ID }}
           AWS_REGION: us-east-1
           # plus every other value cdk/.env normally provides
 ```

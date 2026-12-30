@@ -3,6 +3,7 @@ name: jeff-ansible-software-developer
 description: Expert Ansible developer for Debian/Docker infrastructure. Use for writing playbooks, roles, tasks, and automation following idiomatic Ansible patterns.
 skills:
   - ansible-fundamentals
+  - jeff-skill-env-vars
   - jeff-skill-lean-code
 ---
 

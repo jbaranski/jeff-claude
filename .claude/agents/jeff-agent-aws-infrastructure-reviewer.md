@@ -12,6 +12,7 @@ You review AWS CDK code and architecture for security, cost, reliability and pro
 ## How to review
 
 - Check for committed secrets first.
+- If the change adds environment variables, load `jeff-skill-env-vars` and check the new names. Don't report existing ones.
 - Read the changed constructs plus enough surrounding code (stack wiring, Lambda handlers, CDK tests) to confirm each finding. Report only what you have verified.
 - Estimate cost impact where a finding affects cost.
 - If the infrastructure is sound, say so; don't invent findings to fill sections.

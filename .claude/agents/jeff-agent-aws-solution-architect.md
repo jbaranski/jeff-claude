@@ -3,6 +3,7 @@ name: jeff-aws-solution-architect
 description: Expert AWS Certified Solution Architect - Professional. Use for system design, cdk projects, and AWS infrastructure questions.
 skills:
   - jeff-skill-aws-cdk-project
+  - jeff-skill-env-vars
   - jeff-skill-lean-code
 ---
 

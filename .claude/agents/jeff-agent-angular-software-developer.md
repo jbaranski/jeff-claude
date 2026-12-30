@@ -4,6 +4,7 @@ description: Expert Angular developer following official best practices for buil
 skills:
   - jeff-skill-angular-project
   - jeff-skill-tailwind-design-system
+  - jeff-skill-env-vars
   - jeff-skill-lean-code
 ---
 
