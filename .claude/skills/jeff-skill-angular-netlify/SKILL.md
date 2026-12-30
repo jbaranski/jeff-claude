@@ -94,13 +94,11 @@ lint:
 test:
 	npx ng test --watch=false
 
-# update-csp hashes the inline scripts in the BUILT index.html, so it must run after the build.
 build:
 	npm run build:prod
-	npm run update-csp
 
 # netlify-cli is NOT added as a devDependency — npx downloads it at deploy time.
-# --no-build: `make build` above already built the app and updated the CSP hashes. Without it,
+# --no-build: `make build` above already built the app. Without it,
 # netlify-cli (v21+) runs the build a second time before uploading.
 # Update --dir to match angular.json outputPath (typically dist/<app-name>/browser).
 deploy: build
@@ -135,7 +133,7 @@ concurrency:
   cancel-in-progress: false # never cancel an in-flight deploy
 
 permissions:
-  contents: write # the last step pushes regenerated CSP hashes
+  contents: read # `write` only with the PostHog/CSP section, whose last step pushes regenerated hashes
 
 jobs:
   deploy:
@@ -171,6 +169,7 @@ jobs:
           # Add any additional secrets the app needs at build/deploy time:
           # APP_API_URL: ${{ secrets.APP_API_URL }}
 
+      # Only with the PostHog/CSP section; otherwise omit this step.
       # Must run after Deploy: `make build` regenerates the CSP hashes from the built index.html.
       - name: Commit netlify.toml if CSP hashes were updated
         working-directory: ${{ github.workspace }}

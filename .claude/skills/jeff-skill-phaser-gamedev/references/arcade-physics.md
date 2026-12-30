@@ -408,8 +408,8 @@ function hitEnemy(player, enemy) {
 
 ### Moving Platforms
 
-Drive the platform with velocity, not a tween: a tween sets `x` directly, so the body has no
-velocity and riders slide off. With velocity plus friction, Arcade carries whatever stands on it.
+Drive the platform with velocity, as below. A tween sets `x` directly, so riders slide off unless the body
+also has `setDirectControl()`, which derives velocity from the position change.
 
 ```javascript
 // In create()

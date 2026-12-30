@@ -8,7 +8,7 @@ This is an opinionated view for how AWS CDK projects should be configured and ma
 ## Prerequisites
 
 1. Node.js via the `jeff-skill-install-nodejs` skill; Prettier via `jeff-skill-install-prettier`.
-2. Use WebSearch to verify the latest `aws-cdk-lib`, `aws-cdk` (CLI), `constructs`, TypeScript, Vitest and Node LTS versions. Fill in every `<latest>` below with verified versions; don't guess.
+2. Fill in every `<latest>` below from `npm view <package> version`, and `<NODE_LTS>` from `nvm version-remote --lts`.
 
 ## Layout
 

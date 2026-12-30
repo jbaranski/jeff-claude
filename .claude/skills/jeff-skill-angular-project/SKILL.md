@@ -6,11 +6,7 @@ description: Install or update the Angular CLI and create zoneless, Tailwind-sty
 ## Prerequisites
 
 1. Ensure nvm (Node Version Manager) and Node.js are installed using the `jeff-skill-install-nodejs` skill.
-2. Use WebSearch to verify current versions:
-   - "Angular latest version [current-year]"
-   - "Tailwind CSS latest version [current-year]"
-   - Visit https://nodejs.org/en to find the current Node.js LTS major version (look for the "LTS" badge)
-   - Update any version references in examples below with verified versions; don't guess them.
+2. Get the Node LTS major from `nvm version-remote --lts` and any package version from `npm view <package> version`.
 
 ## Steps
 
@@ -24,7 +20,8 @@ description: Install or update the Angular CLI and create zoneless, Tailwind-sty
 
    - The current defaults already give you what these projects require — don't pass flags for them: zoneless (no `zone.js`), `OnPush` change detection, Vitest as the test runner, standalone components and the 2025 file-naming style (`user-profile.ts` / `UserProfile`).
    - `--style=tailwind` installs `tailwindcss` and `@tailwindcss/postcss`, writes `.postcssrc.json` and puts `@import 'tailwindcss';` in `src/styles.css` — nothing else to set up.
-   - `--ai-config=claude-code` writes a `CLAUDE.md` with the Angular team's best practices for this version. Keep it.
+   - `--ai-config=claude-code` writes a `CLAUDE.md` with the Angular team's best practices for this version. Keep it, but delete two things that contradict these projects: the "Accessibility Requirements" section (accessibility is opt-in) and "Use the async pipe to handle observables" (use `toSignal()`).
+   - Delete the generated `.prettierrc` (`printWidth: 100`): Prettier reads it before the `.prettierrc.yaml` that `jeff-skill-install-prettier` adds, so ours would be ignored.
    - Existing app without Tailwind: `ng add tailwindcss`. Existing app that still has `zone.js`: follow the zoneless steps in the Angular developer agent (remove `provideZoneChangeDetection()`, remove `zone.js` from `polyfills` in both `build` and `test` targets, `npm uninstall zone.js`).
    - Add `"build:prod": "ng build --configuration production"` to `package.json` scripts (the Netlify skill's Makefile uses it).
 

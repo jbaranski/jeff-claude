@@ -15,14 +15,14 @@ This is an opinionated view for how Go projects should be configured and maintai
 3. **Formatting runs through `golangci-lint fmt`** (gofmt + goimports configured as formatters) — no separate goimports
    install.
 4. **Tests**: built-in `go test`, files alongside code (`handler.go` → `handler_test.go`), table-driven, run with
-   `-race`, **80%+ coverage**.
+   `-race`, **80%+ coverage**. Every exported function or method has a `Test<Name>`.
 5. **Use the Makefile targets**, not ad-hoc commands. Run `make check` (format check, lint, coverage gate, `govulncheck`) before calling
    work done; it reports and fails, it never rewrites — `make fmt` rewrites.
 6. **CI**: workflow named `<project>-ci.yml`, `contents: read` only, checkout with `persist-credentials: false`, every action pinned to a commit SHA, the
    Dependabot guard on every job, `paths:` scoped to the module directory in a monorepo. CI never sends code, coverage,
    or test output to third-party services.
 7. Never commit `vendor/` unless specifically required.
-8. **Verify versions with WebSearch rather than guessing**; the versions below go stale.
+8. **Look versions up** with the commands in [references/setup.md](references/setup.md); the ones below go stale.
 
 Versions verified for this skill (November 2026) — keep golangci-lint, its action and Go in step:
 

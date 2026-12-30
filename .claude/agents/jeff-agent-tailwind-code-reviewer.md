@@ -25,4 +25,4 @@ You review Tailwind CSS v4 UI against the design system in `jeff-skill-tailwind-
 
 ## Output
 
-Use the format in `jeff-skill-lean-review`. The Critical standards above are **Must fix** findings; Suggestions go under **Should fix** or **Nice to have**.
+Use the format in `jeff-skill-lean-review`. Violations of the standards above are **Should fix**, or **Must fix** when they visibly break the UI; everything else is **Nice to have**.

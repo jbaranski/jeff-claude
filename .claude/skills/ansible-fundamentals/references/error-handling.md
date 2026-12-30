@@ -158,18 +158,6 @@ Allow expected "failures":
   # Only fail if error is NOT "service not found"
 ```
 
-### Multiple Acceptable Conditions
-
-```yaml
-- name: Add user to docker group
-  ansible.builtin.command: usermod -aG docker {{ username }}
-  register: group_add
-  failed_when:
-    - group_add.rc != 0
-    - "'already a member' not in group_add.stderr"
-  changed_when: group_add.rc == 0
-```
-
 ## Check Before Fail
 
 Separate checking from failing for better control:

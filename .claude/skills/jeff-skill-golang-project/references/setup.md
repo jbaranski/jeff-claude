@@ -31,24 +31,8 @@ Before proceeding:
    - Linux (Ubuntu/Debian): `sudo apt-get install bc`
    - Linux (RHEL/CentOS): `sudo yum install bc`
    - Verify: `bc --version`
-4. Use WebSearch to verify current versions:
-   - "Go golang latest stable version [current-year]"
-   - "golangci-lint latest version [current-year]"
-   - "golangci-lint-action latest version"
-   - Update all version numbers in examples below with verified versions
-   - Ensure Go is updated to the latest stable version if needed
-   - Verify rather than guess; versions in this skill go stale.
-
-   Versions verified for the examples in this skill (November 2026):
-
-   | Tool                 | Version | Notes                                               |
-   | -------------------- | ------- | --------------------------------------------------- |
-   | Go                   | 1.27.2  | 1.26.9 is the previous supported release            |
-   | golangci-lint        | v2.15.0 | v2 config schema — v1 configs are rejected outright |
-   | golangci-lint-action | v9      | v6 and below support golangci-lint v1 only          |
-
-   Keep these three in step. `golangci-lint-action` v6 cannot run golangci-lint v2, and a
-   golangci-lint binary built with an older Go than your `go.mod` targets refuses to run.
+4. Get current versions before using the ones in SKILL.md's table: `go list -m -f '{{.Version}}' go@latest` for Go, and
+   `git ls-remote --tags --refs https://github.com/golangci/<repo>` for `golangci-lint` and `golangci-lint-action`.
 
 ## go.mod
 

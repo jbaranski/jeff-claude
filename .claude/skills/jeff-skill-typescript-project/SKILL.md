@@ -11,13 +11,7 @@ Before proceeding:
 
 1. Ensure nvm (Node Version Manager) and Node.js are installed using the `jeff-skill-install-nodejs` skill.
 2. Ensure prettier is installed using the `jeff-skill-install-prettier` skill.
-3. Use WebSearch to verify current versions:
-   - "TypeScript latest version [current-year]"
-   - "Vitest latest version [current-year]"
-   - "ESLint TypeScript latest version [current-year]"
-   - Visit https://nodejs.org/en to find the current Node.js LTS major version (look for the "LTS" badge)
-   - Update all version numbers in the reference examples with verified versions
-   - Verify rather than guess; versions in this skill go stale.
+3. Get the Node LTS major from `nvm version-remote --lts` and package versions from `npm view <package> version`. Use those instead of the version numbers in the reference examples, except TypeScript, which stays on the pin explained below.
 
 ## Goals
 
