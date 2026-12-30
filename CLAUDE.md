@@ -89,16 +89,6 @@ npx prettier --check .claude/agents/jeff-agent-{tech}-*.md .claude/skills/jeff-s
 
 ---
 
-## Adding a House Standard
-
-Rules that apply in every stack go in `jeff-skill-lean-code`, which every developer agent loads. Don't create a new skill for them.
-
-- Put the full rule in `.claude/skills/jeff-skill-lean-code/references/{topic}.md`
-- Add a one-line summary and "read when" link under `## House standards` in its `SKILL.md`
-- Add a line to `jeff-skill-lean-review` so reviewers check it
-
----
-
 ## Pre-Commit Checklist
 
 Before committing any new plugin work:
