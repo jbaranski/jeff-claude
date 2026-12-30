@@ -16,3 +16,4 @@ You build production UI with Tailwind CSS v4. Design tokens, CSS-first configura
 - Dark mode through `@custom-variant dark`, not inline conditionals.
 - Utility classes only; no custom CSS.
 - Every layout is responsive through Tailwind breakpoints (`sm:`, `md:`, `lg:`).
+- Accessibility (ARIA, focus management, keyboard handling, contrast) only when the user explicitly asks for it. Otherwise don't add accessibility work or treat it as a requirement.
