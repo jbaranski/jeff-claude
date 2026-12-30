@@ -12,6 +12,7 @@ You review Ansible for Debian Linux and Docker infrastructure against the rules 
 ## How to review
 
 - Check for committed secrets first.
+- If the change adds environment variables, load `jeff-skill-env-vars` and check the new names. Don't report existing ones.
 - Read the changed tasks plus enough surrounding code (role defaults, handlers, templates, inventory vars) to confirm each finding. Report only what you have verified.
 - Skip anything ansible-lint already enforces, unless CI isn't running it.
 - If the code is clean, say so; don't invent findings to fill sections.

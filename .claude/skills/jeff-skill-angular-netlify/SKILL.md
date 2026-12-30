@@ -115,7 +115,7 @@ deploy: build
 
 ### `.github/workflows/deploy-web.yml`
 
-Fill in `<app-directory>` and `<lockfile-path>` from Step 1. Add any additional environment secrets your app needs (e.g. API URLs, feature flags) alongside `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID` in the Deploy step.
+Fill in `<app-directory>` and `<lockfile-path>` from Step 1. Add any additional environment secrets your app needs (e.g. API URLs, feature flags) alongside `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID` in the Deploy step. Name new ones per `jeff-skill-env-vars`; keep the names of existing ones.
 
 **Pin every action to a commit SHA.** Each `uses:` is `owner/repo@<commit-sha> # <tag>`: replace `<commit-sha>` with the full commit the tag points to — `git ls-remote https://github.com/<owner>/<repo> 'refs/tags/<tag>^{}' refs/tags/<tag> | tail -1 | cut -f1` — and keep the tag comment. A tag can be moved to different code; a commit SHA can't. Dependabot's `github-actions` entry keeps both up to date.
 
@@ -169,7 +169,7 @@ jobs:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
           # Add any additional secrets the app needs at build/deploy time:
-          # MY_API_URL: ${{ secrets.MY_API_URL }}
+          # APP_API_URL: ${{ secrets.APP_API_URL }}
 
       # Must run after Deploy: `make build` regenerates the CSP hashes from the built index.html.
       - name: Commit netlify.toml if CSP hashes were updated
