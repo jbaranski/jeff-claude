@@ -1,7 +1,14 @@
 # Python Project Setup
 
 1. Check `uv --version`. If missing, install with `brew install uv` (macOS) or `curl -LsSf https://astral.sh/uv/install.sh | sh`.
-2. Versions below are examples. `uv add` resolves the current package versions; `uv python list` shows the newest stable Python.
+2. Versions written here are **minimums**, because the version you remember is usually older. Look up the newest and use it; never go below the minimum. `uv python list` shows the newest stable Python, and `uv add` picks current packages.
+
+## Contents
+
+- Layout
+- Setup
+- pyproject.toml
+- .gitignore
 
 ## Layout
 
@@ -19,7 +26,7 @@ project-root/
 └── README.md
 ```
 
-`.python-version` holds the latest stable Python (`3.15` as of October 2026).
+`.python-version` holds the latest stable Python (`3.15` or newer).
 
 ## Setup
 
@@ -45,9 +52,9 @@ dependencies = []
 
 [dependency-groups]
 dev = [
-    "pytest>=9.1.1",
+    "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
-    "ruff>=0.17.0",
+    "ruff>=0.17.8",
 ]
 
 # Keep the [build-system] block exactly as `uv init` generated it: uv_build, pinned to uv's own version range.

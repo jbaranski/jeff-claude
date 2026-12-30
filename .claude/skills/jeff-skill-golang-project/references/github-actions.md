@@ -20,7 +20,7 @@ Skeleton and rules: `jeff-skill-github-actions`. Add these steps after checkout:
 
 # Same pinned version as the Makefile's GOVULNCHECK_VERSION.
 - name: Check for known vulnerabilities
-  run: go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
+  run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
 
 # golangci-lint-action v6 and below only support golangci-lint v1 and cannot
 # read the v2 config. Use v7 or later.
@@ -28,7 +28,7 @@ Skeleton and rules: `jeff-skill-github-actions`. Add these steps after checkout:
 - name: Install golangci-lint
   uses: golangci/golangci-lint-action@<commit-sha> # <tag>
   with:
-    version: v2.15.0
+    version: v2.16.0
     install-only: true
 
 - name: Format check

@@ -1,6 +1,19 @@
 # Configuration Files and Project Setup
 
-Install Node with `jeff-skill-install-nodejs` and Prettier with `jeff-skill-install-prettier`. Get the Node LTS major from `nvm version-remote --lts` and package versions from `npm view <package> version`; use those instead of the numbers below, except TypeScript, which stays on the pin explained here.
+Install Node with `jeff-skill-install-nodejs` and Prettier with `jeff-skill-install-prettier`. Versions written here are **minimums**, because the version you remember is usually older. Look up the newest and use it; never go below the minimum. Use `nvm version-remote --lts` for Node and `npm view <package> version` for packages. TypeScript is the one exception: it stays on the pin explained below.
+
+## Contents
+
+- Layout
+- Configuration rules
+- package.json
+- tsconfig.json
+- tsconfig.build.json
+- eslint.config.js
+- vitest.config.ts
+- .gitignore
+- Initialize Project
+- Libraries
 
 ## Layout
 
@@ -29,9 +42,8 @@ project-root/
   `tsconfig.build.json` extends it and emits `src/` only, with declarations, into `dist/`.
 - ESLint 10 only reads flat config (`eslint.config.js` with `typescript-eslint` `recommendedTypeChecked`) — `.eslintrc.*`
   files and the `--ext` flag were removed, so don't create or keep them.
-- TypeScript stays on `~6.0.x` until `typescript-eslint` supports 7.x — as of October 2026 its peer range is
-  `>=4.8.4 <6.1.0`, while TypeScript 7.0 is the npm `latest`. Check `npm view typescript-eslint peerDependencies` before
-  moving to 7.
+- TypeScript stays on `~6.0.x` while `npm view typescript-eslint peerDependencies` excludes 7. Check it each time; once
+  7 is allowed, use the newest.
 - **Node runs the TypeScript source directly** (type stripping is stable since Node 24.12), so there is no `tsx`:
   `npm run dev` is `node --watch src/index.ts`; `tsc` builds `dist/` for production. This only works for code Node can
   strip, which `tsconfig.json` enforces:
@@ -81,11 +93,11 @@ project-root/
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^<NODE_LTS>.0.0",
-    "@vitest/coverage-v8": "^5.0.4",
-    "eslint": "^10.12.0",
-    "typescript-eslint": "^8.71.2",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.17.0",
+    "typescript-eslint": "^8.79.0",
     "typescript": "~6.0.3",
-    "vitest": "^5.0.4"
+    "vitest": "^5.1.2"
   }
 }
 ```

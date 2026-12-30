@@ -1,5 +1,13 @@
 # Go Project Setup
 
+## Contents
+
+- Prerequisites
+- Versions
+- go.mod
+- Initialize Project
+- .gitignore
+
 ## Prerequisites
 
 1. Check if Go is installed by running `go version`.
@@ -8,13 +16,13 @@
    - Verify installation: `go version`
 2. Install golangci-lint (**v2** — see the versions below):
    - macOS: `brew install golangci-lint`
-   - Linux: `curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/master/install.sh | sh -s -- -b $(go env GOPATH)/bin v2.15.0`
+   - Linux: `curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/master/install.sh | sh -s -- -b $(go env GOPATH)/bin v2.16.0`
    - Verify: `golangci-lint --version` — the output **must** start with `golangci-lint has version 2.`
 
    If you prefer `go install`, the module path must contain `/v2/`:
 
    ```bash
-   go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
+   go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0
    ```
 
    The v1 path (`github.com/golangci/golangci-lint/cmd/golangci-lint@latest`) still resolves — it
@@ -29,19 +37,19 @@
    - Linux (Ubuntu/Debian): `sudo apt-get install bc`
    - Linux (RHEL/CentOS): `sudo yum install bc`
    - Verify: `bc --version`
-4. Get current versions before using the ones in the table below: `go list -m -f '{{.Version}}' go@latest` for Go, and
-   `git ls-remote --tags --refs https://github.com/golangci/<repo>` for `golangci-lint` and `golangci-lint-action`.
 
 ## Versions
 
-Versions verified for this skill (November 2026) — keep golangci-lint, its action and Go in step:
+Versions written here are **minimums**, because the version you remember is usually older. Look up the newest and use it; never go below the minimum.
 
-| Tool                 | Version | Notes                                                                             |
-| -------------------- | ------- | --------------------------------------------------------------------------------- |
-| Go                   | 1.27.2  | 1.26.9 is the previous supported release                                          |
-| golangci-lint        | v2.15.0 | v2 config schema — v1 configs are rejected outright                               |
-| golangci-lint-action | v9      | v6 and below support golangci-lint v1 only                                        |
-| govulncheck          | v1.9.0  | `go run golang.org/x/vuln/cmd/govulncheck@<version> ./...` in `make check` and CI |
+| Tool                 | Minimum | Newest                                                                              |
+| -------------------- | ------- | ----------------------------------------------------------------------------------- |
+| Go                   | 1.27.5  | `go list -m -f '{{.Version}}' go@latest`                                            |
+| golangci-lint        | v2.16.0 | `git ls-remote --tags --refs https://github.com/golangci/golangci-lint`, highest v2 |
+| golangci-lint-action | v10     | `git ls-remote --tags --refs https://github.com/golangci/golangci-lint-action`      |
+| govulncheck          | v1.11.0 | `go list -m -f '{{.Version}}' golang.org/x/vuln@latest`                             |
+
+Use the same golangci-lint and govulncheck versions in the Makefile and in CI, and a golangci-lint built with at least the Go version in `go.mod`.
 
 ## go.mod
 

@@ -1,6 +1,13 @@
 # CDK Project Setup
 
-Install Node with `jeff-skill-install-nodejs` and Prettier with `jeff-skill-install-prettier`. Fill in every `<latest>` below from `npm view <package> version`, and `<NODE_LTS>` from `nvm version-remote --lts`.
+Install Node with `jeff-skill-install-nodejs` and Prettier with `jeff-skill-install-prettier`. The version you remember is usually older than the newest, so fill in every `<latest>` below from `npm view <package> version`, and `<NODE_LTS>` from `nvm version-remote --lts`.
+
+## Contents
+
+- Layout
+- package.json
+- App code
+- Example stack test
 
 ## Layout
 

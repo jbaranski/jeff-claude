@@ -1,5 +1,16 @@
 # Spritesheets and Nine-Slice UI Panels
 
+## Contents
+
+- Philosophy: Measure Before You Code
+- Spritesheet Loading
+- Asset Inspection Protocol
+- Nine-Slice UI Panels
+- Common Pitfalls
+- Debugging Spritesheets
+- Asset Documentation Template
+- Remember
+
 ## Philosophy: Measure Before You Code
 
 Spritesheet loading seems simple until it breaks. A few pixels off in frame size or a missing parameter causes silent corruption that manifests as broken visuals. **Always inspect the source asset before writing loader code.**

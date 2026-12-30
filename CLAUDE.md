@@ -42,6 +42,8 @@ Work through every item before committing. Missing any one of these caused multi
 - Write only what the model wouldn't do by default: your opinions, thresholds, tool choices, and gotchas. Don't restate language tutorials or generic best practices
 - State each rule once. Rules shared by every workflow live in `jeff-skill-github-actions`; a stack's CI reference holds only its own steps
 - Keep `SKILL.md` to the rules that apply to every task; put project setup, CI steps and detailed patterns in `references/*.md` and link each from a "read when..." table in SKILL.md so they load only when needed (see `ansible-fundamentals`)
+- Reference files over 100 lines start with a `## Contents` list
+- Write versions as minimums ("4.3.0 or newer") next to the command that finds the newest one. A bare number goes stale, and with no number Claude falls back to an older version it remembers
 - Write the `description` as what the skill covers plus when to use it — it's the only part always in context, and it decides when the skill loads
 - `name` in SKILL.md frontmatter must match the directory name exactly
 

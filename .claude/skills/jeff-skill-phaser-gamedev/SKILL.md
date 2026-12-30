@@ -5,7 +5,7 @@ description: Build 2D browser games with Phaser 4. Use for scene architecture, p
 
 # Phaser 4 Game Development
 
-Targets Phaser 4 (latest 4.x; 4.2.1 as of November 2026 — check `npm view phaser version`).
+Targets Phaser 4: 4.3.0 or newer. Install the newest from `npm view phaser version`.
 
 **Phaser's own API skills ship inside the package**, versioned with the installed release:
 `node_modules/phaser/skills/<topic>/SKILL.md` — `scenes`, `game-setup-and-config`, `physics-arcade`, `physics-matter`,

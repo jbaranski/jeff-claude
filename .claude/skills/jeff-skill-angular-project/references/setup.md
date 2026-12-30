@@ -1,6 +1,6 @@
 # Angular Setup
 
-Install Node with `jeff-skill-install-nodejs`. Get the Node LTS major from `nvm version-remote --lts` and any package version from `npm view <package> version`.
+Install Node with `jeff-skill-install-nodejs`. The versions you remember are usually older than the newest, so look them up: the Node LTS major from `nvm version-remote --lts` and any package version from `npm view <package> version`. Angular is 22.3 or newer.
 
 1. Run `npm install -g @angular/cli` to install or update the CLI globally. For an existing app, update it with `ng update @angular/core @angular/cli`, following https://angular.dev/update-guide.
 2. Confirm with `ng version` that the CLI is the latest release.

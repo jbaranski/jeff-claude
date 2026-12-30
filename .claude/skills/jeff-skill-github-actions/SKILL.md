@@ -48,6 +48,10 @@ jobs:
 - **No third-party uploads** of code, coverage or test output.
 - `npm ci` in workflows, never `npm install`.
 
+## Versions
+
+The action version you remember is usually old. Use the newest tag, never below these majors: `checkout` v7, `setup-node` v7, `setup-go` v7, `setup-uv` v10, `golangci-lint-action` v10, `configure-aws-credentials` v6.
+
 Newest tag, then the commit it points to:
 
 ```bash
