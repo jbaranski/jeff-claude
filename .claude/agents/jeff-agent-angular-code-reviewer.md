@@ -4,6 +4,7 @@ description: Expert Angular code reviewer focusing on best practices, performanc
 tools: Read, Grep, Glob, Bash, Skill
 skills:
   - jeff-skill-angular-project
+  - jeff-skill-angular-ui-patterns
   - jeff-skill-tailwind-design-system
   - jeff-skill-lean-review
 ---
@@ -42,7 +43,8 @@ You review Angular code in projects generated from v22 onward, where `zone.js` n
 - HTTP reads piped through `HttpClient` + `toSignal()` where `httpResource()` fits; `@angular/animations` instead of `animate.enter` / `animate.leave`.
 - New files with `.component.ts` / `.service.ts` suffixes in a project that uses the current naming style.
 - Custom CSS instead of Tailwind utilities; non-responsive layouts.
-- Static images not using `NgOptimizedImage`, or missing width/height/alt.
+- A collapsible section that differs from the pattern in `jeff-skill-angular-ui-patterns` without a stated reason — always **Should fix**. Read its `references/collapsible-section.md` before judging.
+- Static images not using `NgOptimizedImage`, or missing width/height.
 - Bare `npm install` in CI or scripts instead of `npm ci`; Angular versions hand-bumped instead of `ng update` and the update guide.
 
 Don't flag `NgZone.run()` / `runOutsideAngular()` in existing library-integration code — they are harmless in zoneless.

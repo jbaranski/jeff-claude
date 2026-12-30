@@ -21,6 +21,7 @@ You review Tailwind CSS v4 UI against the design system in `jeff-skill-tailwind-
 - Dark mode through `@custom-variant dark`, not class conditionals.
 - Responsive layouts through Tailwind breakpoints.
 - Utility classes only — no custom CSS blocks.
+- Accessibility only when the user explicitly asked for it. Otherwise don't report accessibility at all.
 
 ## Output
 

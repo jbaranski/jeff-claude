@@ -171,7 +171,9 @@ Components use semantic utilities (`bg-primary`, `text-muted-foreground`, `borde
 Base styles → Variants → Sizes → States → Overrides
 ```
 
-Variants and sizes are maps from a prop value to a class string; states use Tailwind variants (`hover:`, `focus-visible:`, `disabled:`, `aria-*:`, `data-*:`), not extra CSS.
+Variants and sizes are maps from a prop value to a class string; states use Tailwind variants (`hover:`, `focus-visible:`, `disabled:`, `data-*:`), not extra CSS.
+
+No ARIA, focus-management or keyboard code unless the user explicitly asks for accessibility.
 
 ### 3. No custom CSS
 
