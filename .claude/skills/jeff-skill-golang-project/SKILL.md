@@ -1,37 +1,31 @@
 ---
 name: jeff-skill-golang-project
-description: Configure or update Go projects with opinionated best practices using Go modules, golangci-lint, and built-in testing. Use when a repo should contain a Go project with modern tooling, idiomatic Go code, and 80% test coverage requirements.
+description: Go standards — idiomatic Go, wrapped errors, small consumer-side interfaces, table-driven tests with 80% coverage, golangci-lint v2, Makefile gate — plus on-demand references for setup, linting, CI and AWS Lambda. Use whenever writing, changing, testing or reviewing Go, and when creating or configuring a project.
 ---
 
-This is an opinionated view for how Go projects should be configured and maintained.
+# Go
 
-## Rules
+## Code
 
-1. **Go modules**, idiomatic Go and Effective Go, minimal and deliberate dependencies.
-2. **golangci-lint v2 only.** `.golangci.yml` starts with `version: '2'` (v2 rejects v1 configs outright). A `go install`
-   path must contain `/v2/` — the v1 path silently installs v1.64.8, which can't read the config. CI uses
-   `golangci-lint-action` v7+ (v6 and below run v1 only). A golangci-lint binary built with an older Go than `go.mod`
-   targets refuses to run, so prefer the install script or `brew` over `go install`.
+- Wrap errors with context (`fmt.Errorf("processing %s: %w", path, err)`); never discard one with `_`. No `panic` in library code.
+- Define interfaces where they are consumed, only once a second implementation or a test needs one, and no larger than that consumer needs.
+- Every goroutine has a clear way to stop. The sender closes the channel. I/O and long-running work take a `context.Context`.
+- `crypto/rand`, never `math/rand`, for anything security-relevant.
+- Prefer the standard library. Add a dependency only for complex, well-solved problems (AWS SDK, gRPC) or industry-standard protocols (Prometheus, OpenTelemetry). Dependabot updates them, not ad-hoc `go get -u`.
+
+## Project rules
+
+1. **Go modules**, idiomatic Go and Effective Go.
+2. **golangci-lint v2 only**, with `version: '2'` in `.golangci.yml`.
 3. **Formatting runs through `golangci-lint fmt`** (gofmt + goimports configured as formatters) — no separate goimports
    install.
 4. **Tests**: built-in `go test`, files alongside code (`handler.go` → `handler_test.go`), table-driven, run with
    `-race`, **80%+ coverage**. Every exported function or method has a `Test<Name>`.
 5. **Use the Makefile targets**, not ad-hoc commands. Run `make check` (format check, lint, coverage gate, `govulncheck`) before calling
    work done; it reports and fails, it never rewrites — `make fmt` rewrites.
-6. **CI**: workflow named `<project>-ci.yml`, `contents: read` only, checkout with `persist-credentials: false`, every action pinned to a commit SHA, the
-   Dependabot guard on every job, `paths:` scoped to the module directory in a monorepo. CI never sends code, coverage,
-   or test output to third-party services.
+6. **CI** follows `jeff-skill-github-actions`.
 7. Never commit `vendor/` unless specifically required.
-8. **Look versions up** with the commands in [references/setup.md](references/setup.md); the ones below go stale.
-
-Versions verified for this skill (November 2026) — keep golangci-lint, its action and Go in step:
-
-| Tool                 | Version | Notes                                                                             |
-| -------------------- | ------- | --------------------------------------------------------------------------------- |
-| Go                   | 1.27.2  | 1.26.9 is the previous supported release                                          |
-| golangci-lint        | v2.15.0 | v2 config schema — v1 configs are rejected outright                               |
-| golangci-lint-action | v9      | v6 and below support golangci-lint v1 only                                        |
-| govulncheck          | v1.9.0  | `go run golang.org/x/vuln/cmd/govulncheck@<version> ./...` in `make check` and CI |
+8. **Look versions up** with the commands in [references/setup.md](references/setup.md); never guess them.
 
 ## Layout
 
@@ -51,8 +45,4 @@ packages at the root. Every project has `go.mod`, `go.sum`, `.golangci.yml`, `Ma
 | [references/golangci-config.md](references/golangci-config.md) | Writing or changing `.golangci.yml`, or migrating a v1 config              |
 | [references/makefile.md](references/makefile.md)               | Creating or changing the `Makefile` (test, coverage gate, lint, fmt, deps) |
 | [references/github-actions.md](references/github-actions.md)   | Creating or changing the CI workflow                                       |
-
-## Integration with Other Skills
-
-- **jeff-skill-install-dependabot** — Set up Dependabot to keep Go module dependencies up to date
-- **jeff-skill-dependabot-issue-resolution** — Resolve Dependabot PRs for Go module updates
+| [references/aws-lambda.md](references/aws-lambda.md)           | Writing or reviewing Lambda code                                           |

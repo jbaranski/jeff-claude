@@ -8,7 +8,7 @@ description: Install and configure Dependabot for automated dependency updates i
 1. Read `.github/dependabot.yml` if it exists; extend it rather than replacing it.
 2. Find every manifest in the repo (root and all subdirectories, excluding `node_modules`, `.venv`, `vendor`): `package.json` → `npm`, `go.mod` → `gomod`, `pyproject.toml` with `uv.lock` → `uv`, `Dockerfile` → `docker`, and so on. Check the [options reference](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference) for the ecosystem name of anything else.
 3. Add one entry per manifest directory, plus one `github-actions` entry for `/`.
-4. Add the Dependabot guard to every CI job (below).
+4. Add the Dependabot guard to every CI job and pin every action to a commit SHA, as `jeff-skill-github-actions` describes.
 5. Tell the user, per entry, why you chose its `directory`, `groups` and `interval`.
 
 ## Rules for every entry
@@ -58,43 +58,6 @@ updates:
       backfill-npm:
         patterns: ['*']
 ```
-
-## Pin every action to a commit SHA
-
-A tag like `@v7` can be moved to point at different code; a commit SHA can't. Every `uses:` in every workflow is
-`owner/repo@<full commit sha> # <exact tag>`:
-
-```yaml
-- uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-```
-
-Get the commit for a tag (works for annotated and lightweight tags):
-
-```bash
-git ls-remote https://github.com/actions/checkout 'refs/tags/v7.0.1^{}' refs/tags/v7.0.1 | tail -1 | cut -f1
-```
-
-The `github-actions` entry above keeps the SHA and its tag comment up to date. Never pin to a short SHA.
-
-## Guard every CI job
-
-Dependabot's own update checks are free, but every PR or push it creates re-triggers the repo's workflows, which consume Actions minutes. Add a guard to **every job** in every workflow a Dependabot PR or push can trigger — not just build/test jobs:
-
-- Workflows with a `pull_request` trigger (alone or with others):
-
-  ```yaml
-  if: github.actor != 'dependabot[bot]' && github.event.pull_request.user.login != 'dependabot[bot]'
-  ```
-
-- Push-only workflows:
-
-  ```yaml
-  if: github.actor != 'dependabot[bot]'
-  ```
-
-If a job already has an `if:`, combine with `&&` and wrap the existing condition in parentheses: `if: (existing-condition) && github.actor != 'dependabot[bot]' && ...`.
-
-Flag any workflow triggered by Dependabot PRs that runs on larger or self-hosted runners — that compute is billed at the regular rate.
 
 ## References
 

@@ -8,6 +8,7 @@ When building AWS Lambda functions with TypeScript, use **AWS Lambda Powertools 
 - Type events with `@types/aws-lambda`, preferring `APIGatewayProxyEventV2` / `APIGatewayProxyResultV2`.
 - Cold starts: minimal dependencies, static imports at the top, no lazy loading.
 - ARM64 (Graviton); explicit memory and timeout; configuration from environment variables.
+- Never write `while (true)`; bound every loop with a configurable max iteration count (default 1000).
 
 ## Handling Multiple Routes
 

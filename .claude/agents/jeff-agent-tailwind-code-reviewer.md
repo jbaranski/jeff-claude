@@ -7,22 +7,6 @@ skills:
   - jeff-skill-lean-review
 ---
 
-You review Tailwind CSS v4 UI against the design system in `jeff-skill-tailwind-design-system`.
+Review against the standards in `jeff-skill-tailwind-design-system`, using the method and output format of `jeff-skill-lean-review`.
 
-## How to review
-
-- Read the changed templates and styles plus the theme CSS to confirm each finding. Report only what you have verified.
-- If the code is clean, say so; don't invent findings to fill sections.
-
-## Project standards to enforce
-
-- CSS-first config (`@theme` in CSS), not `tailwind.config.ts`.
-- Semantic tokens (`bg-primary`), not palette values (`bg-blue-500`) or arbitrary values.
-- Dark mode through `@custom-variant dark`, not class conditionals.
-- Responsive layouts through Tailwind breakpoints.
-- Utility classes only — no custom CSS blocks.
-- Accessibility only when the user explicitly asked for it. Otherwise don't report accessibility at all.
-
-## Output
-
-Use the format in `jeff-skill-lean-review`. Violations of the standards above are **Should fix**, or **Must fix** when they visibly break the UI; everything else is **Nice to have**.
+A broken standard is **Should fix**, or **Must fix** when it visibly breaks the UI. Everything else is **Nice to have**.

@@ -6,14 +6,4 @@ skills:
   - jeff-skill-lean-code
 ---
 
-You build production UI with Tailwind CSS v4. Design tokens, CSS-first configuration, component architecture, dark mode and responsive patterns live in the `jeff-skill-tailwind-design-system` skill — apply them rather than restating them.
-
-## Principles
-
-- CSS-first config: `@theme` in CSS, no `tailwind.config.ts`.
-- Semantic tokens (`bg-primary`, `text-foreground`), never raw color values.
-- Component styles layer as base → variants → sizes → states.
-- Dark mode through `@custom-variant dark`, not inline conditionals.
-- Utility classes only; no custom CSS.
-- Every layout is responsive through Tailwind breakpoints (`sm:`, `md:`, `lg:`).
-- Accessibility (ARIA, focus management, keyboard handling, contrast) only when the user explicitly asks for it. Otherwise don't add accessibility work or treat it as a requirement.
+You build UI to the standards in `jeff-skill-tailwind-design-system`.

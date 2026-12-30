@@ -7,7 +7,7 @@ description: Integrate AWS Cognito authentication into a zoneless, signal-based 
 
 Authentication uses Cognito User Pools through the **hosted UI** with the OAuth 2.0 authorization code flow (Amplify adds PKCE automatically). There is no embedded login form and no `@aws-amplify/ui-angular`.
 
-The code below follows the Angular conventions in `jeff-skill-angular-project` and the Angular agents: standalone, zoneless, `inject()`, signals, lazy-loaded routes, current CLI file naming (`auth.ts` / `Auth`, `auth-guard.ts`, `auth-interceptor.ts`), `@Service()` singletons and default `OnPush` change detection.
+The code below follows the Angular conventions in `jeff-skill-angular-project`: standalone, zoneless, `inject()`, signals, lazy-loaded routes, current CLI file naming (`auth.ts` / `Auth`, `auth-guard.ts`, `auth-interceptor.ts`), `@Service()` singletons and default `OnPush` change detection.
 
 ## Contract with the backend
 

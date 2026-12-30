@@ -36,120 +36,28 @@ shipped as `node_modules/phaser/skills/v3-to-v4-migration/SKILL.md`) and work th
 - `roundPixels` now defaults to `false`; set it for pixel art (per object: `vertexRoundMode`).
 - WebGL is the target. The Canvas renderer is deprecated and lacks v4's filters and lighting — keep `type: Phaser.AUTO`.
 
-## STOP: Before Loading Any Spritesheet
+## Spritesheets
 
-**Read [spritesheets-nineslice.md](references/spritesheets-nineslice.md) FIRST.**
+Read [references/spritesheets-nineslice.md](references/spritesheets-nineslice.md) before loading any spritesheet or building a nine-slice panel. A few pixels off silently corrupts every later frame, so measure each file and never guess. Each animation can have its own frame size. Check the math: `imageWidth = frameWidth × cols + spacing × (cols − 1) + 2 × margin`.
 
-Spritesheet loading is fragile—a few pixels off causes silent corruption that compounds into broken visuals. The reference file contains the mandatory inspection protocol.
+## Architecture
 
-**Quick rules** (details in reference):
+- **Physics:** choose at project start; switching later is painful. Arcade for platformers, shooters and most 2D games; Matter for physics puzzles and ragdolls; none for menus and card games.
+- **Scenes:** `BootScene` (loads assets, progress bar) → `MenuScene` → `GameScene`, which launches `UIScene` (HUD) in parallel; `PauseScene` and `GameOverScene` as overlays.
+- Compose one system per concern instead of deep class hierarchies or one giant scene. Share state through the registry or events, never `window`.
+- TypeScript with Phaser's own types, never `any`. Speeds, frames and positions are named constants.
+- New project: `npm create vite@latest my-game -- --template vanilla-ts`, then `npm install phaser`.
 
-1. **Measure the asset** before writing loader code—never guess frame dimensions
-2. **Character sprites use SQUARE frames**: If you calculate frameWidth=56, try 56 for height first
-3. **Different animations have different frame sizes**: A run cycle needs wider frames than idle; an attack needs extra width for weapon swing. Measure EACH spritesheet independently
-4. **Check for spacing**: Gaps between frames require `spacing: N` in loader config
-5. **Verify the math**: `imageWidth = (frameWidth × cols) + (spacing × (cols - 1)) + (margin × 2)`
+## Rules
 
----
+- Load assets in `preload()` only. Create colliders, overlaps, keys and listeners in `create()`, never in `update()`; remove listeners on scene `shutdown`.
+- Move with velocity or `delta / 1000`, never by counting frames.
+- Allocate nothing in `update()`: pool bullets, enemies and particles in groups, and reuse vectors with `.set()`. Don't run AI or pathfinding every frame; disable off-screen bodies.
+- Grounded means `body.blocked.down`, not `touching.down`. Things that never move are static bodies; call `refreshBody()` after moving or scaling one.
+- Register animations once with `this.anims.create`; pass `true` to `play()` so a running animation doesn't restart.
+- Tilemaps: names match Tiled exactly, collision comes from a `collides` property through `setCollisionByProperty`, and world and camera bounds match the map. Thin lines between tiles mean the tileset needs extruding (1px: margin 1, spacing 2).
+- Texture atlases to cut draw calls. `roundPixels: true` for pixel art.
+- Physics debug is bound to a key in development and off in production.
+- Check new spritesheets and animations in an isolated test scene first.
 
-## Reference Files
-
-Read these BEFORE working on the relevant feature:
-
-| When working on...                 | Read first                                                        |
-| ---------------------------------- | ----------------------------------------------------------------- |
-| Loading ANY spritesheet            | [spritesheets-nineslice.md](references/spritesheets-nineslice.md) |
-| Nine-slice UI panels               | [spritesheets-nineslice.md](references/spritesheets-nineslice.md) |
-| Tiled tilemaps, collision layers   | [tilemaps.md](references/tilemaps.md)                             |
-| Physics tuning, groups, pooling    | [arcade-physics.md](references/arcade-physics.md)                 |
-| Performance issues, object pooling | [performance.md](references/performance.md)                       |
-
----
-
-## Architecture Decisions (Make Early)
-
-### Physics System Choice
-
-| System     | Use When                                                               |
-| ---------- | ---------------------------------------------------------------------- |
-| **Arcade** | Platformers, shooters, most 2D games. Fast AABB collisions             |
-| **Matter** | Physics puzzles, ragdolls, realistic collisions. Slower, more accurate |
-| **None**   | Menu scenes, visual novels, card games                                 |
-
-### Scene Structure
-
-```
-scenes/
-├── BootScene.ts      # Asset loading, progress bar
-├── MenuScene.ts      # Title screen, options
-├── GameScene.ts      # Main gameplay
-├── UIScene.ts        # HUD overlay (launched parallel)
-└── GameOverScene.ts  # End screen, restart
-```
-
-### Scene Transitions
-
-```typescript
-this.scene.start('GameScene', { level: 1 }); // Stop current, start new
-this.scene.launch('UIScene'); // Run in parallel
-this.scene.pause('GameScene'); // Pause
-this.scene.stop('UIScene'); // Stop
-```
-
----
-
-## Core Patterns
-
-### Game Configuration
-
-```typescript
-const config: Phaser.Types.Core.GameConfig = {
-  type: Phaser.AUTO,
-  width: 800,
-  height: 600,
-  scale: {
-    mode: Phaser.Scale.FIT,
-    autoCenter: Phaser.Scale.CENTER_BOTH
-  },
-  physics: {
-    default: 'arcade',
-    arcade: { gravity: { y: 300 }, debug: false }
-  },
-  scene: [BootScene, MenuScene, GameScene]
-};
-```
-
-### Scene Lifecycle
-
-```typescript
-class GameScene extends Phaser.Scene {
-  init(data: { level: number }): void {} // Receive data from previous scene
-  preload(): void {} // Load assets (runs before create)
-  create(): void {} // Set up game objects, physics, input — once
-  update(time: number, delta: number): void {} // Game loop; use delta for frame-rate independence
-}
-```
-
-### Frame-Rate Independent Movement
-
-```typescript
-// CORRECT: scales with frame rate
-this.player.x += this.speed * (delta / 1000);
-
-// WRONG: varies with frame rate
-this.player.x += this.speed;
-```
-
----
-
-## Anti-Patterns
-
-| Anti-Pattern                 | Problem                          | Solution                            |
-| ---------------------------- | -------------------------------- | ----------------------------------- |
-| Global state on `window`     | Scene transitions break state    | Use scene data, registries          |
-| Loading in `create()`        | Assets not ready when referenced | Load in `preload()`, use Boot scene |
-| Frame counting               | Game speed varies with FPS       | Use `delta / 1000`                  |
-| Matter for simple collisions | Unnecessary complexity           | Arcade handles most 2D games        |
-| One giant scene              | Hard to extend                   | Separate gameplay/UI/menus          |
-| Magic numbers                | Impossible to balance            | Config objects, constants           |
-| No object pooling            | GC stutters                      | Groups with `setActive(false)`      |
+For slow frames or memory growth, read [references/performance.md](references/performance.md).

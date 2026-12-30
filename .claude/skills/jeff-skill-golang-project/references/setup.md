@@ -2,13 +2,11 @@
 
 ## Prerequisites
 
-Before proceeding:
-
 1. Check if Go is installed by running `go version`.
    - If not installed on macOS: `brew install go`
    - If not installed on Linux: Download from https://go.dev/dl/
    - Verify installation: `go version`
-2. Install golangci-lint (**v2** — see the version note below):
+2. Install golangci-lint (**v2** — see the versions below):
    - macOS: `brew install golangci-lint`
    - Linux: `curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/master/install.sh | sh -s -- -b $(go env GOPATH)/bin v2.15.0`
    - Verify: `golangci-lint --version` — the output **must** start with `golangci-lint has version 2.`
@@ -31,8 +29,19 @@ Before proceeding:
    - Linux (Ubuntu/Debian): `sudo apt-get install bc`
    - Linux (RHEL/CentOS): `sudo yum install bc`
    - Verify: `bc --version`
-4. Get current versions before using the ones in SKILL.md's table: `go list -m -f '{{.Version}}' go@latest` for Go, and
+4. Get current versions before using the ones in the table below: `go list -m -f '{{.Version}}' go@latest` for Go, and
    `git ls-remote --tags --refs https://github.com/golangci/<repo>` for `golangci-lint` and `golangci-lint-action`.
+
+## Versions
+
+Versions verified for this skill (November 2026) — keep golangci-lint, its action and Go in step:
+
+| Tool                 | Version | Notes                                                                             |
+| -------------------- | ------- | --------------------------------------------------------------------------------- |
+| Go                   | 1.27.2  | 1.26.9 is the previous supported release                                          |
+| golangci-lint        | v2.15.0 | v2 config schema — v1 configs are rejected outright                               |
+| golangci-lint-action | v9      | v6 and below support golangci-lint v1 only                                        |
+| govulncheck          | v1.9.0  | `go run golang.org/x/vuln/cmd/govulncheck@<version> ./...` in `make check` and CI |
 
 ## go.mod
 

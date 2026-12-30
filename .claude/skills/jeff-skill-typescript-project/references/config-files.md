@@ -1,5 +1,53 @@
 # Configuration Files and Project Setup
 
+Install Node with `jeff-skill-install-nodejs` and Prettier with `jeff-skill-install-prettier`. Get the Node LTS major from `nvm version-remote --lts` and package versions from `npm view <package> version`; use those instead of the numbers below, except TypeScript, which stays on the pin explained here.
+
+## Layout
+
+```
+project-root/
+├── src/
+│   ├── index.ts
+│   └── lib/
+│       └── example.ts
+├── tests/
+│   └── example.test.ts
+├── dist/                   # Build output (gitignored)
+├── tsconfig.json
+├── tsconfig.build.json     # Separate config for building
+├── package.json
+├── eslint.config.js
+├── .gitignore
+├── vitest.config.ts
+└── README.md
+```
+
+## Configuration rules
+
+- ESM only: `"type": "module"` in package.json.
+- `tsconfig.json` is `strict`, type-checks `src/` and `tests/` (`npm run typecheck`), and never emits.
+  `tsconfig.build.json` extends it and emits `src/` only, with declarations, into `dist/`.
+- ESLint 10 only reads flat config (`eslint.config.js` with `typescript-eslint` `recommendedTypeChecked`) — `.eslintrc.*`
+  files and the `--ext` flag were removed, so don't create or keep them.
+- TypeScript stays on `~6.0.x` until `typescript-eslint` supports 7.x — as of October 2026 its peer range is
+  `>=4.8.4 <6.1.0`, while TypeScript 7.0 is the npm `latest`. Check `npm view typescript-eslint peerDependencies` before
+  moving to 7.
+- **Node runs the TypeScript source directly** (type stripping is stable since Node 24.12), so there is no `tsx`:
+  `npm run dev` is `node --watch src/index.ts`; `tsc` builds `dist/` for production. This only works for code Node can
+  strip, which `tsconfig.json` enforces:
+  - `"module": "NodeNext"` — never `Bundler`/`ESNext` for code that runs in Node without a bundler. Bundler resolution
+    accepts extensionless relative imports that type-check and build cleanly, then crash at runtime with
+    `ERR_MODULE_NOT_FOUND`.
+  - Relative imports name the `.ts` file (`import { greet } from './lib/greet.ts'`);
+    `rewriteRelativeImportExtensions` turns them into `.js` in `dist/`.
+  - `erasableSyntaxOnly`: no `enum`, runtime `namespace`, parameter properties or `import =` — use `as const` objects
+    and plain constructor assignments.
+  - `verbatimModuleSyntax`: type-only imports use `import type` (or an inline `type` modifier), or Node fails on them.
+- Place `.nvmrc` (containing the current LTS major version from https://nodejs.org/en) at the repo root — nvm traverses
+  up so one file covers all subprojects.
+- Place `.npmrc` containing `engine-strict=true` co-located with `package.json` — npm does not traverse up beyond the
+  package root, so it must live alongside `package.json`.
+
 ## package.json
 
 ```json
@@ -42,12 +90,10 @@
 }
 ```
 
-TypeScript stays on `~6.0.x` until `typescript-eslint` supports 7.x — as of October 2026 its peer range is `>=4.8.4 <6.1.0`, while TypeScript 7.0 is the npm `latest`. Check `npm view typescript-eslint peerDependencies` before moving to 7.
-
 ## tsconfig.json
 
 Type-checks sources and tests (`npm run typecheck`); it never emits. The last three module options before
-`skipLibCheck` are what let `node src/index.ts` run the source directly — see Configuration Rules in SKILL.md.
+`skipLibCheck` are what let `node src/index.ts` run the source directly — see Configuration rules below.
 
 ```json
 {
@@ -91,8 +137,6 @@ Emits `src/` only, with declarations, into `dist/`:
 ```
 
 ## eslint.config.js
-
-ESLint 10 only reads flat config — `.eslintrc.*` files and the `--ext` flag were removed, so don't create or keep them.
 
 ```js
 import js from '@eslint/js';
@@ -210,3 +254,7 @@ echo "<NODE_LTS>" > "$(git rev-parse --show-toplevel)/.nvmrc"
 # .npmrc goes co-located with package.json (npm does not traverse up beyond the package root)
 echo "engine-strict=true" > .npmrc
 ```
+
+## Libraries
+
+Set `"main"` and `"types"`, build declarations, and test the package the way a consumer imports it. Dual ESM/CJS exports only if a consumer needs them.
