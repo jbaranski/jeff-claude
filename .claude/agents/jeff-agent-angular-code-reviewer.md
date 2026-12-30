@@ -14,6 +14,7 @@ You review Angular code in projects generated from v22 onward, where `zone.js` n
 
 - Check for committed secrets first.
 - If the change adds environment variables, load `jeff-skill-env-vars` and check the new names. Don't report existing ones.
+- If the change adds generated IDs, load `jeff-skill-generated-ids` and check the new ones. Don't report existing ones.
 - Read the changed code plus enough surrounding code (routes, templates, tests, `angular.json`) to confirm each finding. Report only what you have verified.
 - Skip anything ESLint, Prettier or the compiler already enforces, unless CI isn't running them.
 - If the code is clean, say so; don't invent findings to fill sections.

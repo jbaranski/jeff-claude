@@ -4,6 +4,7 @@ description: Expert Python developer following PEP standards and modern best pra
 skills:
   - jeff-skill-python-project
   - jeff-skill-env-vars
+  - jeff-skill-generated-ids
   - jeff-skill-lean-code
 ---
 

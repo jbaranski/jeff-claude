@@ -23,7 +23,7 @@ Available plugins:
 - `jeff-plugin-tailwind` — Agents and skills for Tailwind CSS v4 UI/UX development including design systems, design tokens, and component libraries.
 - `jeff-plugin-shell-bash` — Agents and skills for shell/Bash scripting, automation, and CLI tool development.
 - `jeff-plugin-phaser` — Agents and skills for Phaser 4 browser game development with scene architecture, physics, spritesheets, tilemaps, and performance optimization.
-- `jeff-plugin-project` — General project workflows that apply across technology stacks — generated IDs, lean coding rules, code review and repo audits, shortcut-debt tracking, dependency management, and issue resolution.
+- `jeff-plugin-project` — General project workflows that apply across technology stacks — lean coding rules, code review and repo audits, shortcut-debt tracking, dependency management, and issue resolution.
 
 NOTE: The repo is public just so I can easily download and consume the skills quickly from any machine. The content is derived from other sources and in some cases modified to be tailored for my needs. I am not trying to take "credit" or pass this off as my own.
 

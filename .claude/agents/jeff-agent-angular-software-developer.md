@@ -5,6 +5,7 @@ skills:
   - jeff-skill-angular-project
   - jeff-skill-tailwind-design-system
   - jeff-skill-env-vars
+  - jeff-skill-generated-ids
   - jeff-skill-lean-code
 ---
 

@@ -4,6 +4,7 @@ description: Expert AWS Certified Solution Architect - Professional. Use for sys
 skills:
   - jeff-skill-aws-cdk-project
   - jeff-skill-env-vars
+  - jeff-skill-generated-ids
   - jeff-skill-lean-code
 ---
 

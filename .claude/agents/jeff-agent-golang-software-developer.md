@@ -4,6 +4,7 @@ description: Expert Go developer following idiomatic Go and Effective Go princip
 skills:
   - jeff-skill-golang-project
   - jeff-skill-env-vars
+  - jeff-skill-generated-ids
   - jeff-skill-lean-code
 ---
 
