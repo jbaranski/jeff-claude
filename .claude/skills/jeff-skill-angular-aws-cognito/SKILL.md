@@ -238,7 +238,7 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-Components then call the API through services that use `HttpClient` and expose results as signals (`toSignal()` at the boundary) — no per-call token handling.
+Reads then use `httpResource()` and mutations use `HttpClient`; both go through the interceptor, so there is no per-call token handling.
 
 ## Testing
 

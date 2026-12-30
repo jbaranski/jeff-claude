@@ -94,13 +94,11 @@ lint:
 test:
 	npx ng test --watch=false
 
-# update-csp hashes the inline scripts in the BUILT index.html, so it must run after the build.
 build:
 	npm run build:prod
-	npm run update-csp
 
 # netlify-cli is NOT added as a devDependency — npx downloads it at deploy time.
-# --no-build: `make build` above already built the app and updated the CSP hashes. Without it,
+# --no-build: `make build` above already built the app. Without it,
 # netlify-cli (v21+) runs the build a second time before uploading.
 # Update --dir to match angular.json outputPath (typically dist/<app-name>/browser).
 deploy: build
@@ -135,7 +133,7 @@ concurrency:
   cancel-in-progress: false # never cancel an in-flight deploy
 
 permissions:
-  contents: write # the last step pushes regenerated CSP hashes
+  contents: read # `write` only with the PostHog/CSP section, whose last step pushes regenerated hashes
 
 jobs:
   deploy:
@@ -171,6 +169,7 @@ jobs:
           # Add any additional secrets the app needs at build/deploy time:
           # APP_API_URL: ${{ secrets.APP_API_URL }}
 
+      # Only with the PostHog/CSP section; otherwise omit this step.
       # Must run after Deploy: `make build` regenerates the CSP hashes from the built index.html.
       - name: Commit netlify.toml if CSP hashes were updated
         working-directory: ${{ github.workspace }}
@@ -252,20 +251,18 @@ Replace `PLACEHOLDER` by running `make build` (see below) — it fills in one ha
 
 ### 3. Add `scripts/update-csp-hash.js`
 
-Create this file in the Angular app directory. It hashes every inline `<script>` in the built `index.html` and rewrites the sha256 list in `netlify.toml` — so neither a PostHog edit nor an Angular/Beasties upgrade ever requires touching the CSP by hand. Replace `<app-name>` with the `outputPath` from Step 1. `--check` verifies without writing (used by the PR check below):
+Create this file in the Angular app directory. It hashes every inline `<script>` in the built `index.html` and rewrites the sha256 list in `netlify.toml` — so neither a PostHog edit nor an Angular/Beasties upgrade ever requires touching the CSP by hand. Replace `<app-name>` with the `outputPath` from Step 1:
 
 ```js
 #!/usr/bin/env node
 // Hashes every inline <script> in the BUILT index.html (PostHog snippet plus anything the
 // build injects, e.g. the Beasties stylesheet loader) and rewrites the sha256 list in the
 // script-src directive of netlify.toml to match. Run after `npm run build:prod`.
-// Pass --check to only verify (exit 1 on mismatch) without writing.
 const { createHash } = require('node:crypto');
 const { existsSync, readFileSync, writeFileSync } = require('node:fs');
 const { join } = require('node:path');
 
 const root = join(__dirname, '..');
-const check = process.argv.includes('--check');
 
 const indexPath = join(root, 'dist/<app-name>/browser/index.html');
 if (!existsSync(indexPath)) {
@@ -293,10 +290,6 @@ const updated = toml.replace(sha256List, hashes.join(' '));
 
 if (updated === toml) {
   console.log(`CSP hashes up to date: ${hashes.join(' ')}`);
-} else if (check) {
-  console.error(`netlify.toml CSP hashes are stale. Expected: ${hashes.join(' ')}`);
-  console.error('Run `npm run build:prod && npm run update-csp` and commit netlify.toml.');
-  process.exit(1);
 } else {
   writeFileSync(tomlPath, updated);
   console.log(`netlify.toml updated with: ${hashes.join(' ')}`);
@@ -319,49 +312,6 @@ In the `Makefile`, the `build` target must run the Angular build **first**, then
 build:
 	npm run build:prod
 	npm run update-csp
-```
-
-### 4b. Fail PRs whose CSP hashes are stale
-
-The deploy workflow self-heals, but a PR (e.g. a Dependabot Angular bump that changes Beasties) should be flagged before merge. Add `.github/workflows/csp-check.yml`:
-
-```yaml
-name: csp-check
-
-on:
-  pull_request:
-    paths:
-      - <app-directory>/**
-      - .github/workflows/csp-check.yml
-
-permissions:
-  contents: read
-
-jobs:
-  csp-check:
-    name: CSP hashes match build output
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: <app-directory>
-    steps:
-      - uses: actions/checkout@<commit-sha> # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@<commit-sha> # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-          cache-dependency-path: <lockfile-path>
-
-      - run: npm ci
-
-      - run: npm run build:prod
-
-      # Fails if netlify.toml's script-src hashes don't match the built index.html.
-      # Fix locally with `make build` and commit netlify.toml.
-      - run: node scripts/update-csp-hash.js --check
 ```
 
 ### 5. Allow `scripts/*.js` in `.gitignore`

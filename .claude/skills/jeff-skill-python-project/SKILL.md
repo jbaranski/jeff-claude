@@ -8,7 +8,7 @@ This is an opinionated view for how Python projects should be configured and mai
 ## Prerequisites
 
 1. Check `uv --version`. If missing, install with `brew install uv` (macOS) or `curl -LsSf https://astral.sh/uv/install.sh | sh`.
-2. Use WebSearch to verify the current stable Python, pytest, pytest-cov and ruff versions, and update the versions below to match. Do not guess version numbers.
+2. Versions below are examples. `uv add` resolves the current package versions; `uv python list` shows the newest stable Python.
 
 ## Goals
 
