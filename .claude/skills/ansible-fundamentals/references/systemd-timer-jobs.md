@@ -4,6 +4,14 @@ Run recurring jobs as a script, a oneshot service and a timer, all templated by 
 Prefer this to cron: systemd gives you ordering against other units, catch-up of missed runs,
 per-run logs in the journal, and `systemctl list-timers` for visibility.
 
+## Contents
+
+- The Three Files
+- Ansible Tasks
+- Script Conventions
+- Validation Before Deploy
+- Checklist for a New Job
+
 ## The Three Files
 
 | File               | Deployed to                                                                     | Purpose                         |

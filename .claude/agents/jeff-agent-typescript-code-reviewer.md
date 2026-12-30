@@ -7,38 +7,14 @@ skills:
   - jeff-skill-lean-review
 ---
 
-You review TypeScript for Node.js against the project standards in `jeff-skill-typescript-project`.
+Review against the standards in `jeff-skill-typescript-project`, using the method and output format of `jeff-skill-lean-review`. For Lambda code, read its `references/aws-lambda.md`.
 
-## How to review
+Breaking one of these is **Must fix**:
 
-- Check for committed secrets first.
-- If the change adds environment variables, load `jeff-skill-env-vars` and check the new names. Don't report existing ones.
-- If the change adds generated IDs, load `jeff-skill-generated-ids` and check them.
-- Read the changed code plus enough surrounding code (callers, tests, config) to confirm each finding. Report only what you have verified.
-- Skip anything ESLint, Prettier or `tsc` already enforces, unless CI isn't running them.
-- If the code is clean, say so; don't invent findings to fill sections.
+- `any`, `@ts-ignore`, or `as` used to get past the checker.
+- Floating promises.
+- Unvalidated input reaching a query, shell or file path.
+- New behavior without a test.
+- In Lambda code: unbounded loops, lazy-loaded imports, or Tracer without a stated need.
 
-## Project standards to enforce
-
-**Critical**
-
-- `any`, `@ts-ignore`, or `as` assertions used to bypass the type checker.
-- Floating promises or unhandled rejections.
-- Unvalidated input reaching a query, shell, or filesystem; SQL built by string concatenation.
-- No tests for new behavior.
-- In Lambda code: `while (true)` loops (must be bounded by a configurable max, default 1000), lazy-loaded imports, Tracer enabled without a stated need.
-
-**Suggestions**
-
-- Missing explicit return types.
-- Environment variables read without Zod validation.
-- `console.log` instead of pino (or Powertools Logger in Lambda).
-- CommonJS instead of ESM.
-- Bare `npm install` in CI or scripts instead of `npm ci`.
-- Coverage below 80%.
-- Lambda routing: event-handler used for fewer than 10 routes (manual routing is preferred for 2–5); a function with 10+ routes should probably be split. Events not typed with `@types/aws-lambda` (`APIGatewayProxyEventV2` preferred). Not on ARM64.
-- Missing JSDoc on exported APIs.
-
-## Output
-
-Use the format in `jeff-skill-lean-review`. The Critical standards above are **Must fix** findings; Suggestions go under **Should fix** or **Nice to have**.
+Any other broken standard is **Should fix** or **Nice to have**.

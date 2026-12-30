@@ -1,132 +1,71 @@
 ---
 name: jeff-skill-angular-project
-description: Install or update the Angular CLI and create zoneless, Tailwind-styled Angular apps with Node version pinning and a GitHub Actions CI workflow. Use when setting up an Angular dev environment, creating a new Angular app, updating Angular, or asked to "install Angular", "update Angular", or "create a new Angular app".
+description: Angular standards for v22+ — signal-first, zoneless, Signal Forms, httpResource, pipes, lazy-loading isolation, Vitest, Tailwind only — plus on-demand references for creating or updating an app and its CI. Use whenever writing, changing, testing or reviewing Angular code, and when installing, creating or updating Angular.
 ---
 
-## Prerequisites
+# Angular
 
-1. Ensure nvm (Node Version Manager) and Node.js are installed using the `jeff-skill-install-nodejs` skill.
-2. Get the Node LTS major from `nvm version-remote --lts` and any package version from `npm view <package> version`.
+Signal-first and zoneless, on v22 or later (check `package.json`). Where the project's `CLAUDE.md` from `ng new` disagrees with these rules, these win.
 
-## Steps
+## Components and services
 
-1. Run `npm install -g @angular/cli` to install or update the CLI globally. For an existing app, update it with `ng update @angular/core @angular/cli`, following https://angular.dev/update-guide.
-2. Confirm with `ng version` that the CLI is the latest release.
-3. Create the app:
+- Generate with `ng generate` and keep its names: `user-profile.ts` / `UserProfile`, `auth-guard.ts`, no `.component` / `.service` suffixes. In a folder that already uses suffixes, match it.
+- Standalone, without writing `standalone: true`. Never set `changeDetection`; `OnPush` is the default.
+- `input()` / `output()`, and `model()` instead of an `input()` + `output()` pair. Host bindings go in the `host` object, not `@HostBinding` / `@HostListener`.
+- Import only what the template uses, never `CommonModule`. Class and style bindings, not `ngClass` / `ngStyle`.
+- Inline templates for small components. `NgOptimizedImage` with width and height for static images (not inline base64).
+- `inject()`, not constructor injection. Business logic lives in services. New singletons use `@Service()`, not `@Injectable({ providedIn: 'root' })`.
+- Accessibility work (AXE, WCAG, ARIA, focus, contrast) only when the user asks for it. Otherwise don't add it or report it.
 
-   ```bash
-   ng new <project-name> --style=tailwind --ssr=false --ai-config=claude-code --interactive=false
-   ```
+## State and data
 
-   - The current defaults already give you what these projects require — don't pass flags for them: zoneless (no `zone.js`), `OnPush` change detection, Vitest as the test runner, standalone components and the 2025 file-naming style (`user-profile.ts` / `UserProfile`).
-   - `--style=tailwind` installs `tailwindcss` and `@tailwindcss/postcss`, writes `.postcssrc.json` and puts `@import 'tailwindcss';` in `src/styles.css` — nothing else to set up.
-   - `--ai-config=claude-code` writes a `CLAUDE.md` with the Angular team's best practices for this version. Keep it, but delete two things that contradict these projects: the "Accessibility Requirements" section (accessibility is opt-in) and "Use the async pipe to handle observables" (use `toSignal()`).
-   - Delete the generated `.prettierrc` (`printWidth: 100`): Prettier reads it before the `.prettierrc.yaml` that `jeff-skill-install-prettier` adds, so ours would be ignored.
-   - Existing app without Tailwind: `ng add tailwindcss`. Existing app that still has `zone.js`: follow the zoneless steps in the Angular developer agent (remove `provideZoneChangeDetection()`, remove `zone.js` from `polyfills` in both `build` and `test` targets, `npm uninstall zone.js`).
-   - Add `"build:prod": "ng build --configuration production"` to `package.json` scripts (the Netlify skill's Makefile uses it).
+- Template state lives in `signal()`, `computed()` or `linkedSignal()`; update with `set` / `update`. `effect()` is for side effects only, never to derive state.
+- Never use `ChangeDetectorRef`, `markForCheck()`, `provideZoneChangeDetection()` or `zone.js`. If you seem to need one, the state isn't in a signal yet.
+- `NgZone.onStable`, `onMicrotaskEmpty`, `onUnstable` and `isStable` never emit. Use `afterNextRender()` for one-off DOM work and `afterRenderEffect()` for DOM work driven by signals. No `NgZone.run()` / `runOutsideAngular()` in new code; leave it in existing library integrations.
+- `httpResource()` for reads, `HttpClient` for mutations.
+- Never create a `Subject`, `BehaviorSubject` or `Observable`, and never use the `async` pipe. Convert observables from outside (`Router`, SDKs) with `toSignal()` straight away. A subscription you can't avoid gets `takeUntilDestroyed()`.
 
-4. Generate code with the CLI (`ng generate component|service|guard|interceptor ...`) so names and files follow the current style guide.
+## Forms
 
-5. Set up Netlify deployment using the `jeff-skill-angular-netlify` skill.
+- New forms use Signal Forms (`@angular/forms/signals`): `signal()` model, `form(model)`, `[formField]`. Initial values are never `null` or `undefined`. Don't also bind `value` or `disabled` on a `[formField]` input.
+- Existing reactive forms stay reactive; expose their state with `toSignal(form.valueChanges, { initialValue: form.value })`.
 
-6. Create `.nvmrc` at the repo root (not inside the Angular project directory if it is a subproject) with the current Node LTS major version (visit https://nodejs.org/en and look for the "LTS" badge):
+## Templates and styling
 
-   ```
-   <NODE_LTS>
-   ```
+- `@if`, `@for` with a meaningful `track`, `@switch`. No arrow functions, globals such as `new Date()`, or side effects in expressions.
+- Never call a component method just to format a value. Use pipes: `date:'MM/dd/yyyy':'UTC'` (not `toLocaleDateString()`), `number:'1.1-1'` (not `.toFixed()`), or a custom `@Pipe`.
+- Tailwind utilities only, per `jeff-skill-tailwind-design-system`: no component styles, responsive by breakpoint.
+- Animate with `animate.enter` / `animate.leave`, not `@angular/animations`.
+- Collapsible sections follow `jeff-skill-angular-ui-patterns` exactly.
 
-7. Add an `engines` field to `package.json` and create `.npmrc` to enforce the Node version:
+## Lazy loading
 
-   In `package.json`, add (replacing `<NODE_LTS>` with the current LTS major version):
+Lazy-load feature routes, and use `@defer` for heavy UI below the fold. A static import in `app.routes.ts` pulls a feature into the main bundle even with `loadComponent`, so never import a feature's classes there or list them in the route's `providers`. A service scoped to a feature is a plain `@Injectable()` in the lazy component's own `providers`.
 
-   ```json
-   "engines": {
-     "node": ">= <NODE_LTS>.0.0"
-   }
-   ```
+After route changes, check that the feature appears only under "Lazy chunk files"; passing tests don't prove it:
 
-   Create `.npmrc` in the same directory as `package.json` (npm does not traverse up beyond the package root):
-
-   ```
-   engine-strict=true
-   ```
-
-   With `engine-strict=true`, any `npm` command on the wrong Node version will error immediately instead of silently corrupting the lock file.
-
-## GitHub Actions
-
-Create `.github/workflows/<project>-ci.yml`.
-
-Name the file after the project (e.g. `web-ci.yml`, `api-ci.yml`) rather than a generic `ci.yml`, so several projects in one repo each get their own workflow instead of overwriting each other.
-
-**Scope triggers to this project's directory.** If this project lives at the repo root, omit `paths:` entirely — every change in the repo is relevant. If it shares a monorepo with other stacks (e.g. this Angular app next to a `golang/` backend or `infra/`), scope `paths:` to the project directory so an unrelated change (a README edit, another service's change) doesn't trigger this build. Always include the workflow file itself in `paths:` so edits to the CI config are still validated.
-
-**Skip Dependabot-triggered runs.** Every job carries the Dependabot guard from `jeff-skill-install-dependabot` so Dependabot PRs and pushes don't consume Actions minutes. If you add a job, give it the same `if:`. If a job already has an `if:` condition, combine it with the guard using `&&` rather than replacing it, wrapping the existing condition in parentheses (e.g. `if: (existing-condition) && github.actor != 'dependabot[bot]' && ...`).
-
-**Run steps in the project directory.** `defaults.run.working-directory` makes every `run:` step execute inside `<project-dir>`, where `package.json` lives. Omit the `defaults:` block entirely if the project is at the repo root. It does not apply to `uses:` steps, which is why the setup-node cache path below is spelled out relative to the repo root.
-
-**Least privilege.** The workflow grants only `contents: read`, and checkout uses `persist-credentials: false` so the token is not left in `.git/config` for later steps.
-
-**Pin every action to a commit SHA.** Each `uses:` is `owner/repo@<commit-sha> # <tag>`: replace `<commit-sha>` with the full commit the tag points to — `git ls-remote https://github.com/<owner>/<repo> 'refs/tags/<tag>^{}' refs/tags/<tag> | tail -1 | cut -f1` — and keep the tag comment. A tag can be moved to different code; a commit SHA can't. Dependabot's `github-actions` entry keeps both up to date.
-
-The `prettier:check` script comes from the `jeff-skill-install-prettier` skill.
-
-```yaml
-name: <project>-ci
-
-on:
-  push:
-    branches: [main]
-    paths:
-      - '<project-dir>/**' # e.g. 'web/**' — omit this whole `paths:` key if the project is at repo root
-      - '.github/workflows/<project>-ci.yml'
-  pull_request:
-    branches: [main]
-    paths:
-      - '<project-dir>/**'
-      - '.github/workflows/<project>-ci.yml'
-
-permissions:
-  contents: read
-
-jobs:
-  test:
-    if: github.actor != 'dependabot[bot]' && github.event.pull_request.user.login != 'dependabot[bot]'
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: <project-dir> # e.g. 'web' — omit this whole `defaults:` block if the project is at repo root
-    steps:
-      - uses: actions/checkout@<commit-sha> # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup Node.js
-        uses: actions/setup-node@<commit-sha> # v7.1.0
-        with:
-          node-version-file: .nvmrc # repo root, shared by all Node projects
-          cache: 'npm'
-          cache-dependency-path: <project-dir>/package-lock.json # 'package-lock.json' if the project is at repo root
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Format check
-        run: npm run prettier:check
-
-      - name: Run tests
-        run: npx ng test --watch=false
-
-      - name: Build
-        run: npx ng build --configuration production
+```bash
+npx ng build --configuration development 2>&1 | grep -E "Initial total|Lazy chunk|<feature-name>"
 ```
 
-## npm ci vs npm install
+## Testing
 
-`npm ci` in CI, fresh checkouts and Claude Code web sessions; `npm install <package>` only to add or update a dependency; never bare `npm install` in CI or scripts (it can rewrite the lockfile).
+- Vitest, with `vi.mock` for modules. `await fixture.whenStable()`, never `fixture.detectChanges()`. Don't add `provideZonelessChangeDetection()`; it is the default.
+- `provideCheckNoChangesConfig({ exhaustive: true, interval: <ms> })` finds bindings that changed without a signal.
 
-## Integration with Other Skills
+## Dependencies
 
-- **jeff-skill-angular-aws-cognito**: Integrate AWS Cognito authentication into the Angular app
-- **jeff-skill-angular-netlify**: Set up production Netlify deployment — full `netlify.toml` with caching headers, Makefile deploy target, and GitHub Actions CI/CD workflow
-- **jeff-skill-tailwind-design-system**: Apply Tailwind v4 design tokens, component patterns, and theming after initial project setup
+- Prefer Angular-team libraries; add others only for complex, well-solved problems (AWS, dates, charts).
+- `npm ci` for installs, `npm install <package>` only to add or update one. Never bare `npm install`, which can rewrite the lockfile.
+- Upgrade with `ng update` and https://angular.dev/update-guide; never edit Angular versions by hand.
+- Configuration goes in `environment` files, never secrets.
+- Before calling work done, `ng build` and the tests pass.
+
+## References (read on demand)
+
+| Read                                                         | When                                               |
+| ------------------------------------------------------------ | -------------------------------------------------- |
+| [references/setup.md](references/setup.md)                   | Installing or updating the CLI, or creating an app |
+| [references/github-actions.md](references/github-actions.md) | Creating or changing the CI workflow               |
+
+Related skills: `jeff-skill-angular-aws-cognito` for sign-in, `jeff-skill-angular-netlify` for deployment. Per-topic API detail: https://github.com/angular/skills.

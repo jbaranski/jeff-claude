@@ -62,7 +62,7 @@ tidy:
 
 # Scan code and dependencies for known vulnerabilities (Go vulnerability database).
 # Reports only vulnerabilities in functions the code actually calls.
-GOVULNCHECK_VERSION ?= v1.9.0
+GOVULNCHECK_VERSION ?= v1.11.0
 
 vuln:
 	go run golang.org/x/vuln/cmd/govulncheck@$(GOVULNCHECK_VERSION) ./...
@@ -78,7 +78,7 @@ check: fmt-check lint coverage-check vuln
 # github.com/golangci/golangci-lint/cmd/golangci-lint (no /v2/) silently gets v1,
 # which cannot read the v2 .golangci.yml. A separate goimports install is no longer
 # needed — `golangci-lint fmt` runs it as a configured formatter.
-GOLANGCI_LINT_VERSION ?= v2.15.0
+GOLANGCI_LINT_VERSION ?= v2.16.0
 
 deps:
 	curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/master/install.sh \

@@ -23,6 +23,12 @@ Review like the senior developer who gets paged when it breaks. Order of importa
 
 **Both:** find the expected load (README, deploy config): one person running a script, or many users and processes at once. Judge scale against that and say which load you assumed.
 
+Then, in every review:
+
+- Check for committed secrets first.
+- Check new environment variables against `jeff-skill-env-vars` and new generated IDs against `jeff-skill-generated-ids`, if those skills are installed. Don't report existing ones.
+- Skip what the project's linter, formatter or compiler already enforces, unless CI isn't running it.
+
 ## 2. Look for
 
 1. **Bug:** wrong result, crash, missed edge case (empty, zero, last item, rounding, time zones), a caller broken by the change, a fix applied in one caller while the shared function stays broken, the same rule applied differently in two places.
