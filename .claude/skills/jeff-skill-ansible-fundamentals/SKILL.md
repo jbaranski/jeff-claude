@@ -1,5 +1,5 @@
 ---
-name: ansible-fundamentals
+name: jeff-skill-ansible-fundamentals
 description: >
   Ansible conventions for Debian and Docker infrastructure: FQCN modules, uv run, idempotent
   command/shell tasks, pipefail, no_log, capitalized task and handler names, and ansible_facts —

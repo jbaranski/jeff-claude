@@ -37,11 +37,11 @@ Work through every item before committing. Missing any one of these caused multi
 
 ### 2. Create canonical skill directory in `.claude/skills/`
 
-- Directory name: `jeff-skill-{tech}-{what}` (`shell-bash` and `ansible-fundamentals` predate this convention; leave them as they are)
+- Directory name: `jeff-skill-{tech}-{what}`
 - Must contain `SKILL.md` with frontmatter `name: jeff-skill-{tech}-{what}`
 - Write only what the model wouldn't do by default: your opinions, thresholds, tool choices, and gotchas. Don't restate language tutorials or generic best practices
 - State each rule once. Rules shared by every workflow live in `jeff-skill-github-actions`; a stack's CI reference holds only its own steps
-- Keep `SKILL.md` to the rules that apply to every task; put project setup, CI steps and detailed patterns in `references/*.md` and link each from a "read when..." table in SKILL.md so they load only when needed (see `ansible-fundamentals`)
+- Keep `SKILL.md` to the rules that apply to every task; put project setup, CI steps and detailed patterns in `references/*.md` and link each from a "read when..." table in SKILL.md so they load only when needed (see `jeff-skill-ansible-fundamentals`)
 - Reference files over 100 lines start with a `## Contents` list
 - Write versions as minimums ("4.3.0 or newer") next to the command that finds the newest one. A bare number goes stale, and with no number Claude falls back to an older version it remembers
 - Write the `description` as what the skill covers plus when to use it — it's the only part always in context, and it decides when the skill loads
