@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Common Bash utilities. Source this from a script that already has the mandatory header
-# from the shell-bash skill (strict mode, IFS, SCRIPT_DIR):
+# from the jeff-skill-shell-bash skill (strict mode, IFS, SCRIPT_DIR):
 #
 #   source "${SCRIPT_DIR}/common-utils.sh"
 #

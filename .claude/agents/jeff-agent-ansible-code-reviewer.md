@@ -3,11 +3,11 @@ name: jeff-ansible-code-reviewer
 description: Expert Ansible code reviewer for Debian/Docker infrastructure. Use for reviewing playbooks, roles, and tasks for correctness, idempotency, and best practices.
 tools: Read, Grep, Glob, Bash, Skill
 skills:
-  - ansible-fundamentals
+  - jeff-skill-ansible-fundamentals
   - jeff-skill-lean-review
 ---
 
-Review against the standards in `ansible-fundamentals`, using the method and output format of `jeff-skill-lean-review`. Open a skill reference when the change touches its area.
+Review against the standards in `jeff-skill-ansible-fundamentals`, using the method and output format of `jeff-skill-lean-review`. Open a skill reference when the change touches its area.
 
 Breaking one of these is **Must fix**:
 

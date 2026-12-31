@@ -1,6 +1,6 @@
 # Shell/Bash Scripts
 
-`common-utils.sh` is a function library. Copy it next to your script (or copy the individual functions you need) and source it after the mandatory header from the `shell-bash` skill:
+`common-utils.sh` is a function library. Copy it next to your script (or copy the individual functions you need) and source it after the mandatory header from the `jeff-skill-shell-bash` skill:
 
 ```bash
 #!/usr/bin/env bash

@@ -1,5 +1,5 @@
 ---
-name: shell-bash
+name: jeff-skill-shell-bash
 description: Defensive Bash scripting conventions — mandatory strict-mode header, trap cleanup, long-option argument parsing, logging helpers and main guard. Use when writing, editing, or reviewing any shell script, or when a Makefile, CI step, or automation task needs non-trivial shell.
 ---
 
