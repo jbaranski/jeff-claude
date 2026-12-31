@@ -6,26 +6,20 @@ When asked to integrate these plugins into a repository, add this `sync-plugins`
 PLUGINS := <plugins>
 
 sync-plugins:
-	@mkdir -p .claude/agents .claude/skills
+	@mkdir -p .claude
 	@TMPDIR=$$(mktemp -d) && \
 	  trap 'rm -rf "$$TMPDIR"' EXIT && \
 	  git clone --quiet --depth=1 https://github.com/jbaranski/jeff-claude.git "$$TMPDIR" && \
 	  for plugin in $(PLUGINS); do \
-	    src="$$TMPDIR/plugins/$$plugin"; \
-	    if [ ! -d "$$src" ]; then echo "Unknown plugin: $$plugin" >&2; exit 1; fi; \
-	    for agent in "$$src"/agents/*.md; do \
-	      [ -e "$$agent" ] || continue; \
-	      cp -L "$$agent" .claude/agents/; \
-	    done; \
-	    for skill in "$$src"/skills/*; do \
-	      [ -e "$$skill" ] || continue; \
-	      rm -rf ".claude/skills/$$(basename "$$skill")"; \
-	      cp -RL "$$skill" .claude/skills/; \
-	    done; \
+	    if [ ! -d "$$TMPDIR/plugins/$$plugin" ]; then echo "Unknown plugin: $$plugin" >&2; exit 1; fi; \
+	  done && \
+	  rm -rf .claude/agents/jeff-agent-* .claude/skills/jeff-skill-* .claude/skills/shell-bash .claude/skills/ansible-fundamentals && \
+	  for plugin in $(PLUGINS); do \
+	    cp -RL "$$TMPDIR/plugins/$$plugin/." .claude/ || exit 1; \
 	  done
 	@echo "Synced agents to .claude/agents/ and skills to .claude/skills/"
 ```
 
 Agents land in `.claude/agents/` and skills in `.claude/skills/` — the folders Claude Code loads for every session in the repo, including cloud sessions, under their own names (`jeff-angular-software-developer`, `jeff-skill-angular-project`). Don't sync into `.claude/plugins/`: Claude Code never reads a project's `.claude/plugins/` folder. If an earlier version of this target created one, delete it.
 
-`cp -L` copies the files the repo's symlinks point to, so the synced agents and skills are real files. Commit them. Re-run the target to pick up updates; it overwrites each synced agent and replaces each synced skill directory, so don't hand-edit those files.
+`cp -RL` copies the files the repo's symlinks point to, so the synced agents and skills are real files. Commit them. Re-run the target to pick up updates. Each run deletes every `jeff-agent-*` and `jeff-skill-*`, plus `shell-bash` and `ansible-fundamentals`, then copies in the current ones, so removed skills don't linger. Don't hand-edit those files or use those names for a repo's own agents and skills; everything else in `.claude/` is left alone.
