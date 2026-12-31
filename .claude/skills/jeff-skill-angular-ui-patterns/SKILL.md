@@ -5,7 +5,7 @@ description: My standard UI patterns for Angular + Tailwind apps, with exact mar
 
 # Angular UI Patterns
 
-When a screen needs one of these patterns, copy it exactly; don't invent a variant or add a component library. Change only the label, the signal name, the starting state and the content, plus any option the pattern's reference file allows. Keep the pattern's color classes (`text-gray-800`) as written, even where `jeff-skill-tailwind-design-system` calls for semantic tokens.
+When a screen needs one of these patterns, copy it exactly; don't invent a variant or add a component library. Change only the label, the signal name, the starting state and the content, plus any option the pattern's reference file allows.
 
 ## Patterns (read on demand)
 

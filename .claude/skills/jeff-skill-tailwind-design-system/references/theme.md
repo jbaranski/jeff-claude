@@ -27,6 +27,9 @@ Starting point for the app's main stylesheet: semantic tokens, dark mode overrid
   --color-destructive: oklch(53% 0.22 27);
   --color-destructive-foreground: oklch(98% 0.01 264);
 
+  /* Clickable text; the same blue in dark mode */
+  --color-link: oklch(62.3% 0.214 259.815);
+
   --color-border: oklch(91% 0.01 264);
   --color-ring: oklch(14.5% 0.025 264);
 
