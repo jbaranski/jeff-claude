@@ -1,6 +1,6 @@
 ---
 name: jeff-skill-angular-ui-patterns
-description: My standard look and UI patterns for Angular + Tailwind apps, with exact markup and signal state. Use when building, changing or reviewing any screen, page header, list, table, filter, popup, modal, dialog, user profile, settings, form, tag editor, collapsible section, first-time setup, landing page or privacy policy in an Angular app.
+description: Jeff's standard look and UI patterns for Angular + Tailwind apps, with exact markup and signal state. Use when building, changing or reviewing any screen, page header, list, table, filter, popup, modal, dialog, user profile, settings, form, tag editor, collapsible section, first-time setup, landing page or privacy policy in an Angular app.
 ---
 
 # Angular UI Patterns

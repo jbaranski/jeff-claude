@@ -82,7 +82,7 @@ func (s *Service) updateWordCount(ctx context.Context, email string, change int)
 }
 ```
 
-Known gap: a retried stream record is counted twice. If that skips past the exact crossing, the attribute is wrong until it is corrected by hand.
+Handle the stream batch as `jeff-skill-aws-dynamodb` says, if it is installed. Known gap: a repeated stream record counts twice and can skip the exact crossing, so the program that rebuilds the counts also sets the attribute.
 
 ## Page (Angular)
 
