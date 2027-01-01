@@ -12,14 +12,13 @@ Install Node with `jeff-skill-install-nodejs` and Prettier with `jeff-skill-inst
 ## Layout
 
 ```
-cdk/
+infra/
 ├── bin/app.ts           # the only app entrypoint
 ├── lib/
-│   ├── stack.ts         # usually the only stack
-│   └── *-construct.ts   # one construct per file (lib/constructs/ once there are 30+ and several stacks)
+│   ├── stack.ts         # the only stack; small apps keep everything here
+│   └── <feature>.ts     # a self-contained feature's construct, e.g. notifications.ts (optional)
 ├── test/
-│   ├── constructs/      # construct tests
-│   └── stack/           # stack-level assertions
+│   └── stack.test.ts    # assertions on the synthesized stack
 ├── cdk.json
 ├── package.json
 ├── tsconfig.json
@@ -63,9 +62,9 @@ cdk/
 ```
 
 - Use the local CLI (`npx cdk` / npm scripts), never a global install.
-- Keep `cdk/` CommonJS (no `"type": "module"`) so `__dirname` works in `bin/app.ts`.
+- Keep `infra/` CommonJS (no `"type": "module"`) so `__dirname` works in `bin/app.ts`.
 - For readable stack traces, run with Node's built-in source maps (`NODE_OPTIONS=--enable-source-maps`) rather than adding `source-map-support`.
-- `.nvmrc` at the repo root holds the Node LTS major; `cdk/.npmrc` holds `engine-strict=true`.
+- `.nvmrc` at the repo root holds the Node LTS major; `infra/.npmrc` holds `engine-strict=true`.
 
 **`cdk.json`**
 
@@ -85,7 +84,7 @@ import * as dotenv from 'dotenv';
 import * as path from 'path';
 import { MyAppStack } from '../lib/stack';
 
-// Works whether cdk runs from the repo root or cdk/.
+// Works whether cdk runs from the repo root or infra/.
 dotenv.config({ path: path.resolve(__dirname, '..', '.env') });
 
 const app = new cdk.App();
@@ -98,20 +97,20 @@ new MyAppStack(app, 'MyAppStack', {
 });
 ```
 
-**`lib/stack.ts`** composes the constructs; each construct takes what it needs through typed props:
+**`lib/stack.ts`** holds the resources. When a feature earns its own file (see the layout rule in SKILL.md), its construct owns everything only that feature uses and takes shared resources through typed props:
 
 ```typescript
 import { Construct } from 'constructs';
 import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
 
-interface OrdersLambdaConstructProps {
-  ordersTable: dynamodb.ITable;
+interface NotificationsProps {
+  usersTable: dynamodb.ITable;
 }
 
-export class OrdersLambdaConstruct extends Construct {
-  constructor(scope: Construct, id: string, props: OrdersLambdaConstructProps) {
+export class Notifications extends Construct {
+  constructor(scope: Construct, id: string, props: NotificationsProps) {
     super(scope, id);
-    // functions, log groups, permissions for props.ordersTable
+    // queues and DLQs, functions, log groups, alarms, permissions on props.usersTable
   }
 }
 ```
@@ -124,7 +123,7 @@ Vitest is configured in `vitest.config.ts` with an 80% coverage threshold over `
 import { describe, expect, it } from 'vitest';
 import { App } from 'aws-cdk-lib';
 import { Match, Template } from 'aws-cdk-lib/assertions';
-import { MyAppStack } from '../../lib/stack';
+import { MyAppStack } from '../lib/stack';
 
 describe('MyAppStack', () => {
   const template = Template.fromStack(new MyAppStack(new App(), 'TestStack'));

@@ -1,33 +1,34 @@
 ---
 name: jeff-skill-aws-cdk-project
-description: AWS architecture and CDK (TypeScript) standards — serverless and cost-first defaults, DESTROY removal policy, 5-day log retention, exact-action IAM, retry limits with DLQs, DynamoDB index design, infra tests — plus on-demand references for creating the `cdk/` project and its deploy workflow. Use whenever designing AWS systems, writing, changing or reviewing CDK or Lambda infrastructure, and when adding CDK to a repo.
+description: AWS architecture and CDK (TypeScript) standards — serverless and cost-first defaults, DESTROY removal policy, 5-day log retention, exact-action IAM, retry limits with DLQs, infra tests — plus on-demand references for creating the `infra/` project and its deploy workflow. Use whenever designing AWS systems, writing, changing or reviewing CDK or Lambda infrastructure, and when adding CDK to a repo.
 ---
 
 # AWS CDK
 
 ## Design defaults
 
-- Serverless unless the requirements rule it out: API Gateway, Lambda, DynamoDB, Step Functions, EventBridge, SQS, SNS, SES, Cognito. Event-driven, async-first, API-first.
-- `us-east-1` only, unless asked otherwise, but nothing that would force a rewrite to go multi-region active/active.
-- Cost wins over latency. Every design includes a cost analysis, budget alarms and tags that group resources per application.
-- API Gateway has auth and throttling. Rate limits and retries are explicit and cost-safe.
-- Lambda: ARM64 unless impossible, explicit memory and timeout, optimized for cold starts, every loop bounded by a configurable max (default 1000).
-- CloudWatch alarms on errors, latency and throttles for critical services. X-Ray off unless needed for debugging.
-- Encryption at rest and in transit, no public buckets without explicit intent, secrets in SSM / Secrets Manager with rotation, CloudTrail for audit. DynamoDB tables have point-in-time recovery.
+- Serverless, event-driven and async-first unless the requirements rule it out.
+- `us-east-1` only, but nothing that would force a rewrite to go multi-region active/active.
+- Cost wins over latency. Every design has a cost analysis, budget alarms and tags per application.
+- API Gateway has auth and throttling.
+- Lambda: ARM64, explicit memory and timeout, every loop bounded by a configurable max (default 1000).
+- CloudWatch alarms on errors, latency and throttles for critical services. X-Ray off unless debugging.
+- Encryption at rest and in transit, no public buckets without explicit intent, secrets in SSM or Secrets Manager with rotation, CloudTrail for audit, point-in-time recovery on DynamoDB tables.
 
 ## CDK rules
 
-- All infrastructure is CDK, in `cdk/`; no console changes. One stack is the norm; if asked for more, confirm it's really needed first.
-- One construct per file, taking what it needs through typed props. Closely related resources of one kind may share a construct; don't mix kinds (Lambda + DynamoDB).
-- Stack, construct and logical IDs are PascalCase (`'UsersTable'`).
-- Runtime dependencies are `aws-cdk-lib`, `constructs` and `dotenv`; anything else needs the user's confirmation. `npm ci` for installs, `npm install <package>` only to add or update one, never bare `npm install`.
-- **Never hardcode** ARNs, account IDs or names of resources outside the stack. Use construct properties (`.tableArn`), `fromXxx` imports, or `cdk/.env` values documented in `.env.example`. Names of resources created in the stack may be constants.
-- **Removal:** `removalPolicy: cdk.RemovalPolicy.DESTROY` on every resource you create, and `cdk.RemovalPolicies.of(this).destroy()` as the last line of every stack. Keep both: the second catches child resources that constructs create and default to `Retain`.
+- All infrastructure is CDK, in `infra/`; no console changes. One stack; confirm with the user before adding another.
+- **Layout:** start with everything in the stack file, in commented sections. Move a feature to its own construct and file only when it is self-contained or repeats. Group by feature, not resource type.
+- **Never move a deployed resource into or out of a construct.** Its logical ID changes, so CloudFormation replaces it and a table loses its data. If a move is required, keep the ID with `overrideLogicalId` and check that `cdk diff` shows no replacement.
+- Stack, construct and logical IDs are PascalCase.
+- Runtime dependencies are `aws-cdk-lib`, `constructs` and `dotenv`; anything else needs the user's confirmation. Install with `npm ci`, never bare `npm install`.
+- **Never hardcode** ARNs, account IDs or names of resources outside the stack. Use construct properties, `fromXxx` imports, or `infra/.env` values documented in `.env.example`.
+- **Removal:** `removalPolicy: cdk.RemovalPolicy.DESTROY` on every resource, and `cdk.RemovalPolicies.of(this).destroy()` as the last line of every stack, which catches child resources.
 - **Logs:** each Lambda gets its own `LogGroup`, passed as `logGroup`, with `retention: logs.RetentionDays.FIVE_DAYS`.
 
 ### IAM
 
-Exact actions through `addToPrincipalPolicy`, no `*` actions or resources unless a service documents it as the only way. Never L2 grant methods (`grantReadWriteData`, `grantSendMessages`, ...), which grant more than needed, and never `role.attachInlinePolicy(...)`, which adds an extra policy resource and bypasses dependency tracking.
+Exact actions through `addToPrincipalPolicy`. No `*` unless AWS offers no narrower way, as with `dynamodb:ListStreams`. Never grant methods (`grantReadWriteData`, ...), which grant more than needed, or `attachInlinePolicy`.
 
 ```typescript
 myLambda.role!.addToPrincipalPolicy(
@@ -42,24 +43,23 @@ myLambda.role!.addToPrincipalPolicy(
 
 ### Retries
 
-AWS defaults retry for hours or days and cause runaway cost. Every async path gets a small explicit limit and a DLQ:
+AWS defaults retry for hours or days. Every async path gets a small explicit limit and a DLQ with 14-day retention and an alarm on any message:
 
-| Source                                    | Setting                                               |
-| ----------------------------------------- | ----------------------------------------------------- |
-| `DynamoEventSource`, `KinesisEventSource` | `retryAttempts: 2`, `onFailure: new SqsDlq(dlq)`      |
-| SQS queue driving a Lambda                | `deadLetterQueue: { queue: dlq, maxReceiveCount: 3 }` |
-| EventBridge `LambdaFunction` target       | `retryAttempts: 2`, `deadLetterQueue: dlq`            |
+| Source                              | Setting                                                                                                                                                                    |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| DynamoDB or Kinesis stream          | `myLambda.addEventSourceMapping` with `startingPosition: lambda.StartingPosition.LATEST`, `retryAttempts: 2`, `onFailure: { bind: () => ({ destination: dlq.queueArn }) }` |
+| SQS queue driving a Lambda          | `deadLetterQueue: { queue: dlq, maxReceiveCount: 3 }`                                                                                                                      |
+| EventBridge `LambdaFunction` target | `retryAttempts: 2`, `deadLetterQueue: dlq`                                                                                                                                 |
 
-### DynamoDB indexes
+Don't use `DynamoEventSource`, `KinesisEventSource`, `SqsEventSource` or `SqsDlq`, which call grant methods. Add those permissions by hand.
 
-Before proposing a GSI, trace every write path (create, update, delete-marking, batch) of each key attribute, and include one line per attribute in the design.
+### DynamoDB
 
-- Written on every path: plain GSI, no synthetic marker attribute.
-- Conditional on a business rule: sparse GSI, naming the condition (e.g. `GSI1PK` set only when `status = 'PENDING'`).
+Load `jeff-skill-aws-dynamodb` before adding or changing a table or index.
 
 ## Tests
 
-Vitest, 80% coverage. Every construct and the stack have tests that assert these standards, not just that resources exist: alarms, throttling, `RetentionInDays: 5`, Lambda memory and timeout, point-in-time recovery, `DeletionPolicy: Delete`, no `*` in IAM, and every retry limit.
+Vitest, 80% coverage. Tests synthesize the stack and assert these standards, not just that resources exist.
 
 ## References (read on demand)
 

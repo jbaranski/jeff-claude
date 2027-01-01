@@ -9,6 +9,8 @@ skills:
 
 Review against the standards in `jeff-skill-golang-project`, using the method and output format of `jeff-skill-lean-review`. For Lambda code, read its `references/aws-lambda.md`.
 
+When the change touches DynamoDB, also load `jeff-skill-aws-dynamodb`.
+
 Breaking one of these is **Must fix**:
 
 - An exported function or method without a `Test<Name>`. Open the package's `*_test.go` files to check.
