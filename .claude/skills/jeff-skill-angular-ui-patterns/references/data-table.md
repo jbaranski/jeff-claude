@@ -15,39 +15,41 @@ Full width, double borders on every cell, almost no padding.
 
 <!-- prettier-ignore -->
 ```html
-<table class="w-full border-double border-4 border-line-strong" [class.mt-4]="!show()" [class.mt-2]="show()">
-  <thead>
-    <tr class="border-double border-4 border-line-strong">
-      <th class="border-double border-4 border-line-strong px-0 py-0">Time</th>
-      <th class="border-double border-4 border-line-strong px-0 py-0">Type</th>
-      <th class="border-double border-4 border-line-strong px-0 py-0">Note</th>
-      <th class="border-double border-4 border-line-strong px-0 py-0">By</th>
-      <th class="border-double border-4 border-line-strong px-0 py-0"></th>
-    </tr>
-  </thead>
-  <tbody>
-    @for (row of list()?.entries; track row.id) {
-      <tr class="border-double border-4 border-line-strong text-center">
-        <td class="px-0 py-0 border-double border-4 border-line-strong">
-          {{ row.started_at | date: 'M/d/yyyy h:mm a' }}
-        </td>
-        <td class="px-0 py-0 border-double border-4 border-line-strong">
-          <span class="cursor-pointer mr-1 text-faint-foreground" (click)="show.set(row.type)">{{ row.type }}</span>
-        </td>
-        <td class="px-1 py-0 border-double border-4 border-line-strong text-left" (click)="openEdit(row)">
-          {{ row.note }}
-        </td>
-        <td class="px-0 py-0 border-double border-4 border-line-strong">{{ row.logged_by }}</td>
-        <td
-          class="px-1 py-0 border-double border-4 border-line-strong text-destructive cursor-pointer"
-          (click)="remove(row)"
-        >
-          X
-        </td>
+<div class="overflow-x-auto" [class.mt-4]="!show()" [class.mt-2]="show()">
+  <table class="w-full border-double border-4 border-line-strong">
+    <thead>
+      <tr class="border-double border-4 border-line-strong">
+        <th class="border-double border-4 border-line-strong px-0 py-0">Time</th>
+        <th class="border-double border-4 border-line-strong px-0 py-0">Type</th>
+        <th class="border-double border-4 border-line-strong px-0 py-0">Note</th>
+        <th class="border-double border-4 border-line-strong px-0 py-0">By</th>
+        <th class="border-double border-4 border-line-strong px-0 py-0"></th>
       </tr>
-    }
-  </tbody>
-</table>
+    </thead>
+    <tbody>
+      @for (row of list()?.entries; track row.id) {
+        <tr class="border-double border-4 border-line-strong text-center">
+          <td class="px-0 py-0 border-double border-4 border-line-strong">
+            {{ row.started_at | date: 'M/d/yyyy h:mm a' }}
+          </td>
+          <td class="px-0 py-0 border-double border-4 border-line-strong">
+            <span class="cursor-pointer mr-1 text-faint-foreground" (click)="show.set(row.type)">{{ row.type }}</span>
+          </td>
+          <td class="px-1 py-0 border-double border-4 border-line-strong text-left" (click)="openEdit(row)">
+            {{ row.note }}
+          </td>
+          <td class="px-0 py-0 border-double border-4 border-line-strong">{{ row.logged_by }}</td>
+          <td
+            class="px-1 py-0 border-double border-4 border-line-strong text-destructive cursor-pointer"
+            (click)="remove(row)"
+          >
+            X
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
 ```
 
 ## Cells
@@ -64,12 +66,20 @@ Full width, double borders on every cell, almost no padding.
 | Row that isn't current | `[class.bg-muted]` on the row, such as an entry in the future                                                                                                |
 | Value to stand out     | `[class.font-bold]` on the cell, such as today's times                                                                                                       |
 
-On a phone the text wraps. If a date still makes the table too wide, show the time only from `md` up:
+On a phone the text wraps. If only a date makes the table too wide, show the time only from `md` up:
 
 ```html
 <span class="hidden md:block">{{ row.updated_at | date: 'M/d/yy h:mm a' }}</span
 ><span class="block md:hidden">{{ row.updated_at | date: 'M/d/yy' }}</span>
 ```
+
+### Many columns
+
+When the columns don't fit a phone even with wrapped text (usually six or more), the table scrolls sideways inside its `overflow-x-auto` box and the page stays still:
+
+- Add `whitespace-nowrap` to the `<table>`, so columns keep their width instead of squeezing.
+- Give free-text cells `min-w-48 whitespace-normal`, so a long note wraps instead of making the table huge.
+- Put the column that identifies the record first, and show the full date and time.
 
 ## Filter
 
