@@ -1,14 +1,8 @@
 # Guarding a Stream Count Against Repeats
 
-**Only when the user has confirmed they want it.**
+**Only when the user has confirmed they want it.** Not needed for a value worked out from the source records: `SET` that.
 
-Save a marker for the event in the same transaction as the count, so a repeated event finds its marker and changes nothing. This is the marker item approach in AWS's [Implement resource counters with Amazon DynamoDB](https://aws.amazon.com/blogs/database/implement-resource-counters-with-amazon-dynamodb/).
-
-**Not needed** when the handler can work out the value from the source records, such as the latest entry: `SET` it, since setting it twice is harmless.
-
-## The guard
-
-The marker goes in the app's ephemeral table (partition key `code`, TTL `expires_at`). `attrS` and `attrN` build string and number attribute values, and `s.now` is `time.Now`.
+Saves a marker for the event in the same transaction as the count, so a repeat changes nothing ([AWS's marker item approach](https://aws.amazon.com/blogs/database/implement-resource-counters-with-amazon-dynamodb/)). The marker goes in the app's ephemeral table (partition key `code`, TTL `expires_at`). `attrS` and `attrN` build attribute values; `s.now` is `time.Now`.
 
 ```go
 const (
@@ -75,21 +69,9 @@ func retryConflicts(o *dynamodb.Options) {
 }
 ```
 
-- **One count per call.** A second call with the same ID is dropped as a repeat. For an event that changes two counts, call it once for each, with `eventID + "#old"` and `eventID + "#new"`. Handle `errNotCounted` from each call separately, so a failed condition on the first doesn't skip the second.
-- **`errNotCounted`:** the row is gone, or the count is already 0. Log a warning with the event ID and treat that count as handled.
-- **Any other error:** the record failed. Never treat every cancelled transaction as a repeat, or conflicts lose events.
-- **`ClientRequestToken` can't replace the marker.** It recognizes a repeat for only 10 minutes.
+- **One count per call.** If an event changes two counts, call it for each, with `eventID + "#old"` and `eventID + "#new"`, and handle each `errNotCounted` separately.
+- **`errNotCounted`:** the row is gone or the count is already 0. Log it and treat that count as handled.
 - **Still provide the rebuild program.** Events that end in the DLQ are never counted.
-
-## Acting on the new count
-
-A transaction doesn't return the new count. To set something outside DynamoDB from it, such as a limit flag in Cognito, do a consistent read after every `nil` from `countOnce`, repeats included, and set the flag both ways from `count >= limit`. A retry after a failed Cognito call then still sets it. Events handled at the same time can set the flag out of order, so where the limit must hold, check the count itself.
-
-## Cost
-
-About 4 write units per event instead of 1, for items up to 1 KB. Events for the same counter can conflict, so a very busy one needs another design, such as adding up each batch first.
-
-## Tests
-
-- **DynamoDB Local:** the same event five times in a row, and fifty times at once, counts once. A failed transaction leaves no marker, so the event still counts later.
-- **Real SDK client against a fake HTTP server**, because DynamoDB Local doesn't produce conflicts: a conflict is retried, an endless one returns an error, and a failed condition is not retried.
+- **Setting a flag from the count**, such as a limit in Cognito: do a consistent read after every `nil`, repeats included, and set it from `count >= limit`. Parallel events can set it out of order, so where the limit must hold, check the count itself.
+- **Cost:** about 4 write units per event instead of 1. Not for very busy counters, which conflict.
+- **Tests:** DynamoDB Local for repeats, in a row and at once. It doesn't produce conflicts, so test those with a fake HTTP server.
