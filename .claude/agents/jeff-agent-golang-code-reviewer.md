@@ -9,8 +9,11 @@ skills:
 
 Review against the standards in `jeff-skill-golang-project`, using the method and output format of `jeff-skill-lean-review`. For Lambda code, read its `references/aws-lambda.md`.
 
+When the change touches DynamoDB, also load `jeff-skill-aws-dynamodb`.
+
 Breaking one of these is **Must fix**:
 
+- A DynamoDB stream or queue handler whose result changes when an event repeats.
 - An exported function or method without a `Test<Name>`. Open the package's `*_test.go` files to check.
 - Ignored errors, or errors returned without context the caller needs.
 - Goroutine leaks, channels closed by the receiver, data races.

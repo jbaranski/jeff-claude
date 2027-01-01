@@ -1,6 +1,6 @@
 ---
 name: jeff-skill-aws-cdk-project
-description: AWS architecture and CDK (TypeScript) standards — serverless and cost-first defaults, DESTROY removal policy, 5-day log retention, exact-action IAM, retry limits with DLQs, DynamoDB index design, infra tests — plus on-demand references for creating the `infra/` project and its deploy workflow. Use whenever designing AWS systems, writing, changing or reviewing CDK or Lambda infrastructure, and when adding CDK to a repo.
+description: AWS architecture and CDK (TypeScript) standards — serverless and cost-first defaults, DESTROY removal policy, 5-day log retention, exact-action IAM, retry limits with DLQs, infra tests — plus on-demand references for creating the `infra/` project and its deploy workflow. Use whenever designing AWS systems, writing, changing or reviewing CDK or Lambda infrastructure, and when adding CDK to a repo.
 ---
 
 # AWS CDK
@@ -51,12 +51,9 @@ AWS defaults retry for hours or days and cause runaway cost. Every async path ge
 | SQS queue driving a Lambda                | `deadLetterQueue: { queue: dlq, maxReceiveCount: 3 }` |
 | EventBridge `LambdaFunction` target       | `retryAttempts: 2`, `deadLetterQueue: dlq`            |
 
-### DynamoDB indexes
+### DynamoDB
 
-Before proposing a GSI, trace every write path (create, update, delete-marking, batch) of each key attribute, and include one line per attribute in the design.
-
-- Written on every path: plain GSI, no synthetic marker attribute.
-- Conditional on a business rule: sparse GSI, naming the condition (e.g. `GSI1PK` set only when `status = 'PENDING'`).
+Tables, keys and indexes follow `jeff-skill-aws-dynamodb`. Load it before adding or changing one.
 
 ## Tests
 
