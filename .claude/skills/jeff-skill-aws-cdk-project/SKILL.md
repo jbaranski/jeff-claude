@@ -1,6 +1,6 @@
 ---
 name: jeff-skill-aws-cdk-project
-description: AWS architecture and CDK (TypeScript) standards — serverless and cost-first defaults, DESTROY removal policy, 5-day log retention, exact-action IAM, retry limits with DLQs, DynamoDB index design, infra tests — plus on-demand references for creating the `cdk/` project and its deploy workflow. Use whenever designing AWS systems, writing, changing or reviewing CDK or Lambda infrastructure, and when adding CDK to a repo.
+description: AWS architecture and CDK (TypeScript) standards — serverless and cost-first defaults, DESTROY removal policy, 5-day log retention, exact-action IAM, retry limits with DLQs, infra tests — plus on-demand references for creating the `infra/` project and its deploy workflow. Use whenever designing AWS systems, writing, changing or reviewing CDK or Lambda infrastructure, and when adding CDK to a repo.
 ---
 
 # AWS CDK
@@ -17,11 +17,12 @@ description: AWS architecture and CDK (TypeScript) standards — serverless and 
 
 ## CDK rules
 
-- All infrastructure is CDK, in `cdk/`; no console changes. One stack is the norm; if asked for more, confirm it's really needed first.
-- One construct per file, taking what it needs through typed props. Closely related resources of one kind may share a construct; don't mix kinds (Lambda + DynamoDB).
+- All infrastructure is CDK, in `infra/`; no console changes. One stack is the norm; if asked for more, confirm it's really needed first.
+- **Layout:** start with everything in the stack file, in commented sections. Move a feature into its own construct and file when it is self-contained (a notification pipeline: its queues, Lambdas, permissions and alarms), or when the same group of resources repeats. Group by feature, not by resource type, and never wrap a single resource just to give it a file. A repeated setting needs only a helper function.
+- **Never move a deployed resource into or out of a construct as a tidy-up.** Its logical ID changes, so CloudFormation replaces it: a table loses its data, and a fixed name makes the deploy fail. Put new features in constructs and leave deployed ones where they are. If a move is required, keep the ID with `overrideLogicalId` and check that `cdk diff` shows no replacement.
 - Stack, construct and logical IDs are PascalCase (`'UsersTable'`).
 - Runtime dependencies are `aws-cdk-lib`, `constructs` and `dotenv`; anything else needs the user's confirmation. `npm ci` for installs, `npm install <package>` only to add or update one, never bare `npm install`.
-- **Never hardcode** ARNs, account IDs or names of resources outside the stack. Use construct properties (`.tableArn`), `fromXxx` imports, or `cdk/.env` values documented in `.env.example`. Names of resources created in the stack may be constants.
+- **Never hardcode** ARNs, account IDs or names of resources outside the stack. Use construct properties (`.tableArn`), `fromXxx` imports, or `infra/.env` values documented in `.env.example`. Names of resources created in the stack may be constants.
 - **Removal:** `removalPolicy: cdk.RemovalPolicy.DESTROY` on every resource you create, and `cdk.RemovalPolicies.of(this).destroy()` as the last line of every stack. Keep both: the second catches child resources that constructs create and default to `Retain`.
 - **Logs:** each Lambda gets its own `LogGroup`, passed as `logGroup`, with `retention: logs.RetentionDays.FIVE_DAYS`.
 
@@ -50,16 +51,13 @@ AWS defaults retry for hours or days and cause runaway cost. Every async path ge
 | SQS queue driving a Lambda                | `deadLetterQueue: { queue: dlq, maxReceiveCount: 3 }` |
 | EventBridge `LambdaFunction` target       | `retryAttempts: 2`, `deadLetterQueue: dlq`            |
 
-### DynamoDB indexes
+### DynamoDB
 
-Before proposing a GSI, trace every write path (create, update, delete-marking, batch) of each key attribute, and include one line per attribute in the design.
-
-- Written on every path: plain GSI, no synthetic marker attribute.
-- Conditional on a business rule: sparse GSI, naming the condition (e.g. `GSI1PK` set only when `status = 'PENDING'`).
+Tables, keys and indexes follow `jeff-skill-aws-dynamodb`. Load it before adding or changing one.
 
 ## Tests
 
-Vitest, 80% coverage. Every construct and the stack have tests that assert these standards, not just that resources exist: alarms, throttling, `RetentionInDays: 5`, Lambda memory and timeout, point-in-time recovery, `DeletionPolicy: Delete`, no `*` in IAM, and every retry limit.
+Vitest, 80% coverage. Tests synthesize the stack and assert these standards, not just that resources exist: alarms, throttling, `RetentionInDays: 5`, Lambda memory and timeout, point-in-time recovery, `DeletionPolicy: Delete`, no `*` in IAM, and every retry limit.
 
 ## References (read on demand)
 
