@@ -1,19 +1,10 @@
 # Custom claims in the ID token
 
-## Contents
-
-- [When to use a claim](#when-to-use-a-claim)
-- [Add the attribute (CDK)](#add-the-attribute-cdk)
-- [Set the value](#set-the-value)
-- [Act on it in the API (Go)](#act-on-it-in-the-api-go)
-- [Act on it in the page (Angular)](#act-on-it-in-the-page-angular)
-- [Stale tokens](#stale-tokens)
-
 A custom attribute on the Cognito user arrives in their ID token as the claim `custom:<name>`, always a string. The API and the page can then act on it without a database read. The names below come from the word limit; [usage-limits.md](usage-limits.md) has that example in full.
 
 ## When to use a claim
 
-For a small fact about the user that many requests need and that changes rarely: at a limit, a plan, a role. Anything that must be right this second stays in the database and is checked there.
+For a small fact about the user that many requests need and that changes rarely: at a limit, a plan, a role.
 
 ## Add the attribute (CDK)
 

@@ -1,6 +1,6 @@
 ---
 name: jeff-skill-angular-aws-cognito
-description: Integrate AWS Cognito authentication into a zoneless, signal-based Angular app using AWS Amplify v6 and the Cognito hosted UI — Amplify setup, auth service, functional guard, OAuth callback and an interceptor that attaches the ID token to API calls — plus custom token claims and per-user limits across CDK, the Go API and the page. Use when adding login, sign-out or route protection to an Angular app with AWS Cognito, or when adding, reading or acting on a token claim, role, plan, quota or limit in any part of that app.
+description: AWS Cognito in an Angular app, using Amplify v6 and the hosted UI — sign-in, sign-up, route guard, sending the ID token to the API, custom token claims, and per-user limits, including their CDK and Go parts. Use when adding login, sign-out or route protection, or when adding, reading or acting on a token claim, role, plan, quota or limit.
 ---
 
 # Angular + AWS Cognito (Amplify v6, hosted UI)

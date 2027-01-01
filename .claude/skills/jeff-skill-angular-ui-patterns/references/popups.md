@@ -147,13 +147,12 @@ private editFields(row: Entry) {
 }
 ```
 
-- `Save` checks every field, sends them in one request, then closes the popup and updates the row. Nothing is saved before that, and Enter doesn't save.
+- `Save` checks every field, sends them in one request, then closes the popup and updates the row. If that fails, the popup stays open with the message. Enter doesn't save.
 - An emptied optional field is saved as `null`, which removes the value.
 - Keep the button text `Save` while the request runs; the spinner covers the page, and `submit()` ignores a second click.
-- Other field types look the same: `type="date"` or `type="datetime-local"` takes the same classes, and a select uses the one in [entry-form.md](entry-form.md).
+- Date fields take the same classes. Selects and fields that don't apply follow [entry-form.md](entry-form.md).
 - Group small related fields in one popup. Label each field; a single field needs no label, because the first line names it.
 - More than two actions go in the same row between `Save` and `Cancel`, in `text-success` or `text-warning`.
-- A field that doesn't apply to this record stays, disabled, with `[class.bg-muted]`.
 
 ## Rows in an edit popup
 
@@ -259,5 +258,4 @@ The popup stays open after an action; the clicked word changes to what happened 
 - One popup at a time; never open one from another. Anything that leads elsewhere closes it first.
 - Keep the popup in an `@if`, so it is created fresh each time and unsaved edits go when it closes.
 - `Cancel` and `X` close at once. Only a click outside asks, and only when an edit popup has changes.
-- A successful save closes an edit popup; a failed one leaves it open with the message and the typed values.
 - Ask yes/no questions with the browser's `confirm()`, not a popup.

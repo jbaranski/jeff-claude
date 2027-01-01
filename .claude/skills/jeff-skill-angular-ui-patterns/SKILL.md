@@ -1,6 +1,6 @@
 ---
 name: jeff-skill-angular-ui-patterns
-description: My standard look and UI patterns for Angular + Tailwind apps, with exact markup and signal state — page header with the user's name, data table, filter, popups, user profile popup, entry form, info lines, collapsible section, first-time setup, landing page and privacy policy. Use when building, changing or reviewing any screen, list, table, popup, modal, dialog, profile, settings, form, tag editor, collapsible section, landing page or privacy policy in an Angular app.
+description: My standard look and UI patterns for Angular + Tailwind apps, with exact markup and signal state. Use when building, changing or reviewing any screen, page header, list, table, filter, popup, modal, dialog, user profile, settings, form, tag editor, collapsible section, first-time setup, landing page or privacy policy in an Angular app.
 ---
 
 # Angular UI Patterns
@@ -26,14 +26,12 @@ If the repo's `CLAUDE.md` sets a different look, follow that and use only the pa
 
 ## Rules for every pattern
 
-The landing page has its own look; its reference file says what differs.
-
 - **Actions are colored words**, a `<span>` (or the whole table cell) with `cursor-pointer` and `(click)`: `text-link` to open, edit, add or save, `text-destructive` to delete, close or cancel. Real buttons are only the collapsible heading and a page form's `Save`.
 - An unavailable action stays in place as `text-faint-foreground` with no `cursor-pointer`, and its handler returns early.
 - Delete and close are a capital `X`, never `×` or an icon. Use `-`, not `—`. No icons except the collapsible's chevron.
 - **Every delete or removal asks first**: `confirm('Are you sure you want to delete <name>?')`, naming the thing as the user sees it. Always the word "delete".
 - **Messages** are one line on `bg-error pl-1`, next to what failed: `mt-4 text-sm` on a page, `mt-2 text-xs` in the user popup, `mb-2` above the actions in an edit popup. Clear the message when the user tries again. No toasts.
 - **Spacing**: `mt-4` between blocks on a page, `mt-3` between lines in a popup, `<hr class="my-4 border-line" />` between sections.
-- No cards, shadows, rounded containers, colored buttons or hover effects.
+- No cards, shadows, rounded containers, colored buttons or hover effects, except on the landing page.
 - No ARIA, roles, `tabindex`, keyboard or focus code unless the user asks for accessibility.
 - After a failed save, keep what the user typed. Don't reload data to cover an edge case; show the message.

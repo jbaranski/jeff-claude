@@ -1,11 +1,5 @@
 # Public pages
 
-## Contents
-
-- [Landing page](#landing-page)
-- [Sign-in failed](#sign-in-failed)
-- [Rules](#rules)
-
 What a visitor sees before signing in. The landing page is the one place with a brand color, rounded cards and shadows; nothing from it goes on a signed-in screen.
 
 ## Landing page
