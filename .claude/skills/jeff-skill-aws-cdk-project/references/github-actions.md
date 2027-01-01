@@ -1,12 +1,12 @@
 # CDK Workflow
 
-Skeleton and rules: `jeff-skill-github-actions`, in `cdk.yml` with `cdk` as the project directory. Tests run on every PR; tests, then a deploy, run on every push to `main`. Authenticate with GitHub OIDC and an IAM role (`APP_AWS_DEPLOY_ROLE_ARN` secret), never long-lived access keys.
+Skeleton and rules: `jeff-skill-github-actions`, in `infra.yml` with `infra` as the project directory. Tests run on every PR; tests, then a deploy, run on every push to `main`. Authenticate with GitHub OIDC and an IAM role (`APP_AWS_DEPLOY_ROLE_ARN` secret), never long-lived access keys.
 
 Add at the top level, so deploys queue instead of overlapping:
 
 ```yaml
 concurrency:
-  group: cdk-deploy
+  group: infra-deploy
   cancel-in-progress: false
 ```
 
@@ -17,7 +17,7 @@ concurrency:
   with:
     node-version-file: .nvmrc # repo root
     cache: npm
-    cache-dependency-path: cdk/package-lock.json
+    cache-dependency-path: infra/package-lock.json
 - run: npm ci
 - run: npm run typecheck
 - run: npx prettier --check .
@@ -37,7 +37,7 @@ deploy:
     id-token: write # OIDC
   defaults:
     run:
-      working-directory: cdk
+      working-directory: infra
   steps:
     - uses: actions/checkout@<commit-sha> # <tag>
       with:
@@ -46,7 +46,7 @@ deploy:
       with:
         node-version-file: .nvmrc
         cache: npm
-        cache-dependency-path: cdk/package-lock.json
+        cache-dependency-path: infra/package-lock.json
     - uses: aws-actions/configure-aws-credentials@<commit-sha> # <tag>
       with:
         role-to-assume: ${{ secrets.APP_AWS_DEPLOY_ROLE_ARN }}
@@ -56,5 +56,5 @@ deploy:
       env:
         APP_AWS_ACCOUNT_ID: ${{ secrets.APP_AWS_ACCOUNT_ID }}
         AWS_REGION: us-east-1
-        # plus every other value cdk/.env normally provides
+        # plus every other value infra/.env normally provides
 ```
