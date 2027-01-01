@@ -9,11 +9,11 @@ description: DynamoDB design and usage standards — queries before keys, one ta
 
 - **Queries first.** List every read and write the app needs, then choose keys. Each query names the table or index that serves it; a query with none means the design isn't finished.
 - **One table per kind of record**, not single-table design. On-demand billing.
-- **Composite partition keys** (`{user_id}#{tag}`, `{family_id}#{baby_id}`) so each list is one `Query`. Also store the parts as plain attributes; never parse a key apart.
-- **Tenant in the key.** Key data under its owner, and take the owner from the authenticated caller, never from the request.
+- **Composite partition keys** (`{user_id}#{tag}`, `{family_id}#{baby_id}`) so each list is one `Query`. Also store the parts as plain attributes and read those. Split a key only when its parts are generated IDs, which can't contain `#`.
+- **Tenant in the key.** Key data under its owner, and take the owner from the authenticated caller, never from the request. Reading another user's data first checks the relationship, such as a friendship.
 - Two-way relationships are two items, one per direction, written in one transaction.
-- **Common attributes:** `id`, `created_at` (ISO 8601, set once), `updated_at` (ISO 8601, every write), `expires_at` (epoch seconds, TTL).
-- **Deleting deletes the item.** TTL is only for short-lived records, such as invite codes. TTL deletes late, so reads treat an expired item as absent.
+- **Common attributes:** `id`, `created_at` (ISO 8601, set once), `updated_at` (ISO 8601, every write, on items that can change), `expires_at` (epoch seconds, TTL).
+- **Deleting deletes the item**, with no soft-delete flag. Keep finished records with a `status` only when the history is the point, such as a log of shares. TTL is only for short-lived records, such as invite codes. TTL deletes late, so reads treat an expired item as absent.
 - Table names are constants in code, not environment variables.
 
 ## Indexes
@@ -23,7 +23,7 @@ Before adding a GSI, trace every write path (create, update, delete, batch) of e
 - Written on every path: plain GSI, no synthetic marker attribute.
 - Conditional on a business rule, such as an opt-in flag: sparse GSI. Write the attribute when the condition holds, remove it when it doesn't, and name the condition.
 - **Sort by the field the user sees.** A copied timestamp drifts unless every write path updates it.
-- Project only what the query returns: `KEYS_ONLY`, then `INCLUDE`, then `ALL`.
+- Project what the query returns: `ALL` for a list that shows whole items, `KEYS_ONLY` for a lookup, `INCLUDE` when one or two attributes save a second read.
 - A local secondary index only when the list must show a write at once. It can only be created with the table, and limits each partition key to 10 GB.
 
 **Changing a deployed index:** its keys and projection can't be edited, and CloudFormation allows one index created or deleted per table per deploy. Add `<Name>V2` in one deploy, switch the code, then delete the old one in a later deploy.
@@ -33,22 +33,23 @@ Before adding a GSI, trace every write path (create, update, delete, batch) of e
 ## Reads and writes
 
 - No `Scan` in an API or a recurring job.
-- A filter expression pays for everything it discards. Use one only when the key condition already keeps the set small, and say so in a comment.
-- Lists that can grow are returned a page at a time with a `Limit` and a cursor. Loops over `LastEvaluatedKey` are bounded.
+- A filter expression pays for everything it discards. Use one only within a single user's or family's items, such as a search box, and say why in a comment.
+- Lists that can grow are returned a page at a time with a `Limit` and a cursor, querying until the page is full. Loops over `LastEvaluatedKey` have a maximum page count.
 - Eventually consistent reads by default. Consistent for authorization, a read that decides a write, and returning what the request just wrote.
-- Update with one conditional `UpdateItem`, never read-then-write. Count with `ADD`.
+- Update with one conditional `UpdateItem`. Reading first to validate is fine; writing back a number computed from that read loses concurrent changes, so count with `ADD`.
 - `attribute_not_exists` on create and `attribute_exists` on update, so an update can't create a partial item.
-- **Transactions** only when several items must change together; they cost double. Otherwise a single write, or a stream.
-- `BatchGetItem` for many known keys, retrying `UnprocessedKeys`; never one `GetItem` per row.
+- **Transactions** only when several items must change together; they cost double. Otherwise a single write, or a stream. The API doesn't retry a transaction conflict; it returns a 500.
+- `BatchGetItem` for many known keys, never one `GetItem` per row. Log a warning when `UnprocessedKeys` comes back, and retry them if a missing row would make the result wrong rather than just incomplete.
 
 ## Streams
 
 Keep counts, totals and other derived data from the table's stream in their own Lambda, so the user's save does no extra work.
 
-- **Repeated events must not change the result.** Lambda can deliver an event twice, and re-sends the events after a failed one. Setting a value is naturally safe. Adding to one is not: see [references/stream-counters.md](references/stream-counters.md).
-- Process a batch in order, stop at the first failure and return only that record in `BatchItemFailures`.
+- **Repeated events must not change the result.** Lambda can deliver an event twice, and re-sends the events after a failed one. A value worked out from the source records is safe to set again. A value worked out from the stored one (`ADD`, or a running total) is not: see [references/stream-counters.md](references/stream-counters.md).
+- Return each failed record in `BatchItemFailures` by its `SequenceNumber`, not its `EventID`. Lambda re-sends everything from the earliest one.
+- Event source: batches of 100, `reportBatchItemFailures`, `bisectBatchOnError`, 24-hour maximum age, a filter for only the event names the handler uses, 2 retries and a DLQ.
 - Derived data lags by about a second. Say in the design where the user could notice.
-- Every derived value can be rebuilt from its source records.
+- Every derived value can be rebuilt from its source records by a one-off program in `backbook/`.
 
 ## Tests
 
