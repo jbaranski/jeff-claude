@@ -47,6 +47,16 @@ Text and date inputs are full width with a placeholder and no label. Selects are
 - After a save, clear the fields, keep the chosen select value and reload the list. Show no success message; the new row is the confirmation.
 - Show one message at a time, naming the first field that is wrong: `Choose a type`. Changing any field clears it.
 
+### Limit reached
+
+When the user can't add any more, say so under the form and disable its fields. They can still view, edit and delete.
+
+```html
+<p class="mt-4 pl-1 bg-error text-sm">Word limit reached - contact support&#64;jeffsoftware.com</p>
+```
+
+Inside a popup, a gray line takes the place of the add row: `<p class="mt-3 text-xs font-light text-subtle-foreground">List is full (20 types).</p>`
+
 ## Info lines
 
 Figures about the list are plain lines, not cards, tiles or charts. The figure is the darkest part, a date is lighter, and `?` stands for a value that hasn't loaded.

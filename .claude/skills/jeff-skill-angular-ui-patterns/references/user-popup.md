@@ -7,6 +7,7 @@
 - [Settings](#settings)
 - [Codes](#codes)
 - [Members](#members)
+- [Managed list](#managed-list)
 - [Rules](#rules)
 
 The user's whole profile, opened by clicking [their name](page-shell.md). It is a wide [popup](popups.md) of `label: value` lines: a darker label, a lighter value and a blue word to change it. Sections have a gray heading and a rule between them.
@@ -159,7 +160,7 @@ export class EditableLine {
 }
 ```
 
-Adding something uses the same row, with `add` in place of `save` and `placeholder="Enter name"`. It either always shows, under its list, or opens from a blue `New baby` line.
+Adding something uses the same row, with `add` in place of `save`. It either always shows, under its [list](#managed-list), or opens from a blue `New baby` line.
 
 ## Settings
 
@@ -232,8 +233,60 @@ An invite or join code is bold, with `copy`. `Generate` is unavailable while a c
 
 The `X` sits right after the name. Other actions go at the far right as blue lowercase words: add `justify-between` to the `<li>`, group the name and `X` in one `flex items-center gap-1` span, and the words in a `flex items-center gap-3` span.
 
+## Managed list
+
+A list of names the user adds to and deletes from, such as entry types: a small [table](data-table.md) with an add row that is always there. Each add and delete saves at once.
+
+<!-- prettier-ignore -->
+```html
+<hr class="my-4 border-line" />
+<p class="text-lg text-muted-foreground mb-3">Entry types</p>
+<table class="w-full border-double border-4 border-line-strong">
+  <thead>
+    <tr class="border-double border-4 border-line-strong">
+      <th class="border-double border-4 border-line-strong px-0 py-0">Type</th>
+      <th class="border-double border-4 border-line-strong px-0 py-0"></th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (type of types(); track type) {
+      <tr class="border-double border-4 border-line-strong text-center">
+        <td class="px-0 py-0 border-double border-4 border-line-strong">{{ type }}</td>
+        <td
+          class="px-1 py-0 border-double border-4 border-line-strong text-destructive cursor-pointer"
+          (click)="removeType(type)"
+        >
+          X
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>
+@if (deleteTypeError()) {
+  <p class="bg-error pl-1 mt-2 text-xs">{{ deleteTypeError() }}</p>
+}
+@if (types().length >= 20) {
+  <p class="mt-3 text-xs font-light text-subtle-foreground">List is full (20 types).</p>
+} @else {
+  <div class="mt-3 flex items-center gap-2">
+    <span class="whitespace-nowrap text-muted-foreground">New type:</span>
+    <input
+      class="w-32 px-2 py-1 border border-line rounded-md focus:outline-none focus:ring-2 focus:ring-link text-base"
+      autocomplete="off"
+      placeholder="Enter name"
+      [formField]="typeForm.name"
+    />
+    <span class="text-link cursor-pointer text-base" (click)="addType()">add</span>
+  </div>
+  @if (addTypeError()) {
+    <p class="bg-error pl-1 mt-2 text-xs">{{ addTypeError() }}</p>
+  }
+}
+```
+
+After an add, clear the field and show the new row. When a name can't be deleted because records use it, say so: `Entries use this type, so it can't be deleted.`
+
 ## Rules
 
 - Actions beside a value are lowercase (`edit`, `save`, `add`, `copy`); an action on its own line is capitalized (`Save`, `Generate invite code`).
 - Don't show an action the user isn't allowed to use. Show it faint only when it is unavailable for now.
-- A list the user manages is a [table](data-table.md) with an `X` column and an add row below it.

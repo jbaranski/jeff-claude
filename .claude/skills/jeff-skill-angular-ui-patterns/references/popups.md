@@ -4,6 +4,7 @@
 
 - [The box](#the-box)
 - [Edit popup](#edit-popup)
+- [Rows in an edit popup](#rows-in-an-edit-popup)
 - [List popup](#list-popup)
 - [Rules](#rules)
 
@@ -90,26 +91,35 @@ Opened by clicking the value in the [table](data-table.md).
 ```ts
 readonly editing = signal<Entry | undefined>(undefined);
 readonly editError = signal('');
-readonly editForm = form(signal({ volume: '', note: '' }), {
-  submission: {
-    action: async (f) => {
-      const row = this.editing();
-      if (!row) return;
-      this.editError.set('');
-      try {
-        const { volume, note } = f().value();
-        const body = { volume_ml: Number(volume) || null, note: note.trim() || null };
-        const saved = await firstValueFrom(this.http.patch<Entry>(`${this.url}/${row.id}`, body));
-        this.firstPage.value.update(
-          (page) => page && { ...page, entries: page.entries.map((e) => (e.id === saved.id ? saved : e)) }
-        );
-        this.editing.set(undefined);
-      } catch {
-        this.editError.set("Couldn't save");
+readonly editForm = form(
+  signal({ volume: '', note: '' }),
+  (f) => {
+    validate(f.volume, ({ value }) => (/^\d*$/.test(value().trim()) ? undefined : { kind: 'volume' }));
+    maxLength(f.note, 200);
+  },
+  {
+    submission: {
+      // Name the first field that is wrong.
+      onInvalid: () => this.editError.set('Volume (ml) must be a whole number'),
+      action: async (f) => {
+        const row = this.editing();
+        if (!row) return;
+        this.editError.set('');
+        try {
+          const { volume, note } = f().value();
+          const body = { volume_ml: Number(volume) || null, note: note.trim() || null };
+          const saved = await firstValueFrom(this.http.patch<Entry>(`${this.url}/${row.id}`, body));
+          this.firstPage.value.update(
+            (page) => page && { ...page, entries: page.entries.map((e) => (e.id === saved.id ? saved : e)) }
+          );
+          this.editing.set(undefined);
+        } catch {
+          this.editError.set("Couldn't save");
+        }
       }
     }
   }
-});
+);
 
 openEdit(row: Entry): void {
   this.editForm().reset(this.editFields(row));
@@ -137,11 +147,81 @@ private editFields(row: Entry) {
 }
 ```
 
-Validate each field in the form's schema and show the message in `editError` from `onInvalid`.
-
+- `Save` checks every field, sends them in one request, then closes the popup and updates the row. Nothing is saved before that, and Enter doesn't save.
+- An emptied optional field is saved as `null`, which removes the value.
+- Keep the button text `Save` while the request runs; the spinner covers the page, and `submit()` ignores a second click.
+- Other field types look the same: `type="date"` or `type="datetime-local"` takes the same classes, and a select uses the one in [entry-form.md](entry-form.md).
 - Group small related fields in one popup. Label each field; a single field needs no label, because the first line names it.
 - More than two actions go in the same row between `Save` and `Cancel`, in `text-success` or `text-warning`.
 - A field that doesn't apply to this record stays, disabled, with `[class.bg-muted]`.
+
+## Rows in an edit popup
+
+An extra for a record that holds a short list, such as tags. The rows take the place of the labeled fields; the first line, message, `Save` and `Cancel` stay the same.
+
+<!-- prettier-ignore -->
+```html
+<datalist id="tag-options">
+  @for (key of knownTags(); track key) {
+    <option [value]="key"></option>
+  }
+</datalist>
+@for (tag of tags(); track tag.key) {
+  <div class="flex items-center gap-2 mb-2">
+    <span class="flex-1">#{{ tag.key }}</span>
+    <span class="w-20 text-center">{{ tag.emoji }}</span>
+    <span class="text-destructive cursor-pointer" (click)="removeTag(tag.key)">X</span>
+  </div>
+}
+<div class="flex items-center gap-2 mb-2">
+  <input
+    type="text"
+    autocomplete="off"
+    placeholder="key"
+    list="tag-options"
+    class="flex-1 min-w-0 px-3 py-2 border border-line rounded-md focus:outline-none focus:ring-2 focus:ring-link"
+    [formField]="newTag.key"
+  />
+  <input
+    type="text"
+    autocomplete="off"
+    placeholder="emoji"
+    class="w-20 px-3 py-2 border border-line rounded-md focus:outline-none focus:ring-2 focus:ring-link"
+    [formField]="newTag.emoji"
+  />
+</div>
+<div class="mb-2"><span class="text-link cursor-pointer" (click)="addTag()">Add another</span></div>
+```
+
+```ts
+// A copy of the record's tags; the record changes only when Save succeeds.
+readonly tags = signal<Tag[]>([]);
+readonly newTag = form(signal({ key: '', emoji: '' }));
+
+// False when the new row is wrong, so Save can stop.
+addTag(): boolean {
+  const key = this.newTag.key().value().trim().toLowerCase();
+  const error = !/^[a-z0-9-]{1,20}$/.test(key)
+    ? 'Tag must be 1 to 20 letters, numbers and hyphens'
+    : this.tags().some((tag) => tag.key === key)
+      ? 'That tag is already on the list'
+      : '';
+  this.editError.set(error);
+  if (error) return false;
+  this.tags.update((tags) => [...tags, { key, emoji: this.newTag.emoji().value().trim() }]);
+  this.newTag().reset({ key: '', emoji: '' });
+  return true;
+}
+
+removeTag(key: string): void {
+  this.tags.update((tags) => tags.filter((tag) => tag.key !== key));
+}
+```
+
+- `X` removes the row without asking, because nothing is saved until `Save`.
+- `Save` first adds a new row the user typed but didn't add: `if (this.newTag.key().value().trim() && !this.addTag()) return;`. A click outside the box counts it as a change.
+- Suggest values already used on other records, minus the ones on this record.
+- When each change should save by itself, use [a list the user manages](user-popup.md#managed-list) instead.
 
 ## List popup
 

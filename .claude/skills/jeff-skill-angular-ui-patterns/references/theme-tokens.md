@@ -29,7 +29,12 @@ Add this to the main stylesheet. Start from the theme in `jeff-skill-tailwind-de
   --color-error: oklch(88.5% 0.062 18.334); /* behind an error message */
   --color-highlight: oklch(90.5% 0.182 98.111); /* behind [remove ... filter] */
   --color-highlight-foreground: oklch(50.5% 0.213 27.518);
+
+  /* Landing page only */
+  --color-brand: oklch(52.7% 0.154 150.069);
+  --color-brand-strong: oklch(44.8% 0.119 151.328);
+  --color-brand-foreground: oklch(100% 0 0);
 }
 ```
 
-The patterns also use `foreground`, `muted-foreground`, `muted` and `card` from the starting theme. They were designed for light mode only; don't add dark mode unless the user asks.
+The patterns also use `foreground`, `muted-foreground`, `muted`, `card` and `border` from the starting theme. They were designed for light mode only; don't add dark mode unless the user asks.

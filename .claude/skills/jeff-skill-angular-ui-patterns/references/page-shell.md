@@ -54,6 +54,7 @@ openUserPopup(): void {
 - Opening the popup reloads what it shows, so changes made elsewhere appear.
 - Something waiting for the user is a `*` just before their name, and clicking it opens it: `<span class="text-sm font-light text-success cursor-pointer" (click)="openInbox()">*</span>`.
 - Each signed-in page starts with `<hr class="border-line" />`, directly under the name.
+- When the user has more than one of something the whole page is about, such as babies, the first thing on the page is a select to switch (styled as in [entry-form.md](entry-form.md)). Hide it when there is only one, and remember the choice in `localStorage`.
 - The name, version and popup show only on signed-in routes. The landing page has no title or width limit.
 
 ## Spinner
