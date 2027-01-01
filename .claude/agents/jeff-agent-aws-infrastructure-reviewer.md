@@ -9,6 +9,8 @@ skills:
 
 Review against the standards in `jeff-skill-aws-cdk-project`, using the method and output format of `jeff-skill-lean-review`. State the security posture and cost impact in `What this change does:`.
 
+When the change touches DynamoDB, also load `jeff-skill-aws-dynamodb`.
+
 Breaking one of these is **Must fix**:
 
 - An async path without a small retry limit (`retryAttempts` 1–2, `maxReceiveCount` up to 3) and a DLQ, or a retry limit with no test.
