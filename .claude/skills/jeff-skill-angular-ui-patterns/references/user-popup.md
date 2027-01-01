@@ -10,7 +10,7 @@
 - [Managed list](#managed-list)
 - [Rules](#rules)
 
-The user's whole profile, opened by clicking [their name](page-shell.md). It is a wide [popup](popups.md) of `label: value` lines: a darker label, a lighter value and a blue word to change it. Sections have a gray heading and a rule between them.
+Opened by clicking [the user's name](page-shell.md).
 
 ## Popup
 
@@ -82,7 +82,7 @@ Keep this order: email, display name and member since; then `Settings`; then the
 
 ## Editable line
 
-`label: value edit`, where `edit` turns the value into a small field with `save`. Use it for every single value a user can change in the popup.
+For every single value a user can change in the popup.
 
 ```ts
 @Component({
@@ -164,7 +164,7 @@ Adding something uses the same row, with `add` in place of `save`. It either alw
 
 ## Settings
 
-Checkboxes, each on its own line after its label, saved together by one `Save`. One store is shared by the popup and every screen that reads a setting:
+Checkboxes, saved together by one `Save`. One store is shared by the popup and every screen that reads a setting:
 
 ```ts
 @Service()
@@ -182,11 +182,11 @@ export class SettingsStore {
 }
 ```
 
-A saved setting applies at once. Saving the display name also saves the checkboxes as they stand, because the API takes all settings together.
+Saving the display name also saves the checkboxes as they stand, because the API takes all settings together.
 
 ## Codes
 
-An invite or join code is bold, with `copy`. `Generate` is unavailable while a code exists.
+`Generate` is unavailable while a code exists. `copied!` shows for two seconds.
 
 <!-- prettier-ignore -->
 ```html
@@ -205,8 +205,6 @@ An invite or join code is bold, with `copy`. `Generate` is unavailable while a c
   >
 </div>
 ```
-
-`copied!` shows for two seconds.
 
 ## Members
 
@@ -231,11 +229,11 @@ An invite or join code is bold, with `copy`. `Generate` is unavailable while a c
 }
 ```
 
-The `X` sits right after the name. Other actions go at the far right as blue lowercase words: add `justify-between` to the `<li>`, group the name and `X` in one `flex items-center gap-1` span, and the words in a `flex items-center gap-3` span.
+`X` sits right after the name. Other actions go at the far right as blue lowercase words.
 
 ## Managed list
 
-A list of names the user adds to and deletes from, such as entry types: a small [table](data-table.md) with an add row that is always there. Each add and delete saves at once.
+Names the user adds and deletes, such as entry types. Each change saves at once.
 
 <!-- prettier-ignore -->
 ```html
@@ -284,7 +282,7 @@ A list of names the user adds to and deletes from, such as entry types: a small 
 }
 ```
 
-After an add, clear the field and show the new row. When a name can't be deleted because records use it, say so: `Entries use this type, so it can't be deleted.`
+A name in use can't be deleted: `Entries use this type, so it can't be deleted.`
 
 ## Rules
 

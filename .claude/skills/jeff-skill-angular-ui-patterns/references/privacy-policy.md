@@ -1,8 +1,6 @@
 # Privacy policy page
 
-Plain text in the [page shell](page-shell.md), at `/privacy-policy`. Keep the sections and their order. Replace `App Name`, the address and the date.
-
-Write the three commented sections from what the app really does: read its database tables, settings, log retention, analytics and `localStorage` use first. Check that the other sections are true for this app too. Add a section for anything special about its subject, such as baby-tab's medical disclaimer.
+At `/privacy-policy`. Keep the sections and their order. Write the three commented ones from what the app's code really stores and sends, and check that the rest are true for it. Add a section its subject needs, such as a medical disclaimer.
 
 <!-- prettier-ignore -->
 ```html
@@ -80,4 +78,4 @@ Write the three commented sections from what the app really does: read its datab
 </p>
 ```
 
-Change the date whenever the text changes. Tell the user that the wording comes from their other apps and no lawyer has reviewed it.
+Update the date whenever the text changes.

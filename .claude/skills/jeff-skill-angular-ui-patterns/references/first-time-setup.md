@@ -1,6 +1,6 @@
 # First-time setup
 
-What a signed-in user sees instead of the page when they have nothing yet, such as no family, team or project. It is a [user popup](user-popup.md) without the popup: gray headings between rules, and small labeled inputs with blue words.
+Shown in place of the page when a signed-in user has no family, team or project yet.
 
 <!-- prettier-ignore -->
 ```html
@@ -41,8 +41,7 @@ What a signed-in user sees instead of the page when they have nothing yet, such 
 }
 ```
 
-- One section per way to begin, each with its own form, action and message.
-- Ask only for what the app can't work without. Everything else is set later, in the user popup.
-- A section with one field has its action on the same line; with more, the action goes on its own line below.
-- Blank fields do nothing. On success the page takes this screen's place: no welcome message, steps or tour.
+- One section per way to begin.
+- Ask only for what the app can't work without.
+- No welcome message, steps or tour.
 - The user's name still opens the user popup, without the sections that need the missing data.

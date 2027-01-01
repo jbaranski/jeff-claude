@@ -1,10 +1,8 @@
 # Public pages
 
-What a visitor sees before signing in. The landing page is the one place with a brand color, rounded cards and shadows; nothing from it goes on a signed-in screen.
-
 ## Landing page
 
-Hero, feature cards, then how it works, each divided by a thin line. The [page shell](page-shell.md) adds only its footer here.
+The [page shell](page-shell.md) adds only its footer here.
 
 <!-- prettier-ignore -->
 ```html
@@ -72,7 +70,7 @@ If the app has a demo, link it beside both buttons, `Try the demo - no account n
 
 ## Sign-in failed
 
-The only sign-in screen the app has; Cognito's hosted pages do the rest. The code is in `jeff-skill-angular-aws-cognito`.
+The code is in `jeff-skill-angular-aws-cognito`.
 
 <!-- prettier-ignore -->
 ```html

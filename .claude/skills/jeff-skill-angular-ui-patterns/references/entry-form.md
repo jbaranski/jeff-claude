@@ -2,8 +2,6 @@
 
 ## Fields
 
-Text and date inputs are full width with a placeholder and no label. Selects are small, with a label above. Each sits in its own `mt-4` block.
-
 <!-- prettier-ignore -->
 ```html
 <div class="mt-4">
@@ -44,12 +42,12 @@ Text and date inputs are full width with a placeholder and no label. Selects are
 - Placeholders end in `...`; an optional field's starts with `Optional`.
 - Dates use `type="datetime-local"` or `type="date"`, with `cursor-text`. Numbers use `type="text" inputmode="numeric"`.
 - A field that doesn't apply stays, disabled, with `[class.bg-muted]`.
-- After a save, clear the fields, keep the chosen select value and reload the list. Show no success message; the new row is the confirmation.
+- After a save, clear the fields, keep the chosen select value and reload the list. No success message.
 - Show one message at a time, naming the first field that is wrong: `Choose a type`. Changing any field clears it.
 
 ### Limit reached
 
-When the user can't add any more, say so under the form and disable its fields. They can still view, edit and delete. For a limit on the whole account, the user's sign-in token says when it is reached: see `references/usage-limits.md` in `jeff-skill-angular-aws-cognito`.
+Disable the form's fields and `Save`, and say why under it. Viewing, editing and deleting still work. An account-wide limit comes from the sign-in token: see `references/usage-limits.md` in `jeff-skill-angular-aws-cognito`.
 
 ```html
 <p class="mt-4 pl-1 bg-error text-sm">Word limit reached - contact support&#64;jeffsoftware.com</p>
@@ -59,7 +57,7 @@ Inside a popup, a gray line takes the place of the add row: `<p class="mt-3 text
 
 ## Info lines
 
-Figures about the list are plain lines, not cards, tiles or charts. The figure is the darkest part, a date is lighter, and `?` stands for a value that hasn't loaded.
+Figures about the list are plain lines, not cards, tiles or charts. `?` stands for a value that hasn't loaded.
 
 <!-- prettier-ignore -->
 ```html

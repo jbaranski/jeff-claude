@@ -1,7 +1,5 @@
 # Page shell
 
-The app component: a narrow centered column with the app's name, the user's name on the right, the page and a small footer.
-
 <!-- prettier-ignore -->
 ```html
 <ngx-spinner bdColor="rgba(51,51,51,0.8)" size="large" color="#fff" type="ball-grid-beat" [fullScreen]="true" />
@@ -50,11 +48,10 @@ openUserPopup(): void {
 
 ## Rules
 
-- **The user's name is the only way into the profile.** It is their email, or `email (group)` when they belong to a family, team or similar. No avatar, menu, settings link or profile page. It opens [the user popup](user-popup.md).
-- Opening the popup reloads what it shows, so changes made elsewhere appear.
+- **The user's name is the only way into the profile.** It is their email, or `email (group)` when they belong to one. No avatar, menu, settings link or profile page. It opens [the user popup](user-popup.md), which reloads its data.
 - Something waiting for the user is a `*` just before their name, and clicking it opens it: `<span class="text-sm font-light text-success cursor-pointer" (click)="openInbox()">*</span>`.
 - Each signed-in page starts with `<hr class="border-line" />`, directly under the name.
-- When the user has more than one of something the whole page is about, such as babies, the first thing on the page is a select to switch (styled as in [entry-form.md](entry-form.md)). Hide it when there is only one, and remember the choice in `localStorage`.
+- To switch between several of what the page is about, such as babies, put a [select](entry-form.md) first on the page. Hide it when there is only one; remember the choice in `localStorage`.
 - The name, version and popup show only on signed-in routes. The landing page has no title or width limit.
 
 ## Spinner
@@ -73,4 +70,4 @@ export const spinnerInterceptor: HttpInterceptorFn = (req, next) => {
 };
 ```
 
-Decide for every new request: the user is waiting for it, so show the spinner; or it runs in the background (version, refreshed totals), so set `context: new HttpContext().set(SKIP_SPINNER, true)`.
+Requests the user isn't waiting for (version, refreshed totals) set `context: new HttpContext().set(SKIP_SPINNER, true)`.

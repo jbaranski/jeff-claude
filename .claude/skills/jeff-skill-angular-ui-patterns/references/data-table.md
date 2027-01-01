@@ -11,8 +11,6 @@
 
 ## Table
 
-Full width, double borders on every cell, almost no padding.
-
 <!-- prettier-ignore -->
 ```html
 <div class="overflow-x-auto" [class.mt-4]="!show()" [class.mt-2]="show()">
@@ -75,10 +73,10 @@ On a phone the text wraps. If only a date makes the table too wide, show the tim
 
 ### Many columns
 
-When the columns don't fit a phone even with wrapped text (usually six or more), the table scrolls sideways inside its `overflow-x-auto` box and the page stays still:
+When the columns don't fit a phone even with wrapped text (usually six or more), the table scrolls sideways inside its `overflow-x-auto` box:
 
-- Add `whitespace-nowrap` to the `<table>`, so columns keep their width instead of squeezing.
-- Give free-text cells `min-w-48 whitespace-normal`, so a long note wraps instead of making the table huge.
+- Add `whitespace-nowrap` to the `<table>`.
+- Give free-text cells `min-w-48 whitespace-normal`.
 - Put the column that identifies the record first, and show the full date and time.
 
 ## Filter
@@ -115,8 +113,6 @@ A select above the table, a click on a value in a row, or both. The line with `[
 If the user asks for a `Bold filter text` setting, it is on by default; off replaces the colors, weight and padding with `text-faint-foreground font-light`.
 
 ## Loading, more and empty
-
-Under the table. While the first page loads, the table shows its headings alone. An empty list shows its message instead of the table.
 
 <!-- prettier-ignore -->
 ```html
@@ -187,5 +183,5 @@ async remove(row: Entry): Promise<void> {
 - Newest first. The API orders the list; the app never sorts or moves rows.
 - Paging is always the click-to-load line: no page numbers, no infinite scroll.
 - No sort arrows, search box, checkboxes, row numbers, striping or row hover.
-- After adding or deleting a record, or changing what the list is ordered by, reload the first page. After any other edit, update the row in place so loaded pages stay.
+- After adding or deleting a record, or changing what the list is ordered by, reload the first page. After any other edit, update the row in place.
 - Short lists inside a popup use the same table, without the filter or the lines below it.

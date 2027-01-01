@@ -7,7 +7,7 @@
 - [Count in the stream Lambda (Go)](#count-in-the-stream-lambda-go)
 - [Page (Angular)](#page-angular)
 
-A per-user limit built on a [custom claim](token-claims.md): read that first for the CDK, the API helper and `Auth.claim()`. Word limit is the example; replace `word` throughout.
+Read [token-claims.md](token-claims.md) first. Replace `word` throughout.
 
 ## How it works
 
@@ -15,7 +15,7 @@ A per-user limit built on a [custom claim](token-claims.md): read that first for
 2. When the count reaches or drops below the maximum, the Lambda sets `custom:at_word_limit` to `"true"` or `"false"`.
 3. The API answers 422 `word limit reached` to an add unless the claim is `"false"`. The page shows the message and disables its form.
 
-**The limit is approximate**, because a stale token lets a user go over. For a limit that must be exact, or a short list (20 entry types, 10 members), skip all this: count in the API when adding and answer 409.
+**This limit is approximate**: a stale token lets a user go over. For an exact limit or a short list (20 entry types), count in the API when adding and answer 409 instead.
 
 ## Rules
 
@@ -137,5 +137,4 @@ constructor() {
 }
 ```
 
-- After a delete takes the user below the limit, the form comes back on the next page load.
-- Test with `fetchAuthSession` mocked: claim `"false"`, `"true"`, missing, and `"true"` that becomes `"false"` after the refresh.
+After a delete takes the user below the limit, the form comes back on the next page load.

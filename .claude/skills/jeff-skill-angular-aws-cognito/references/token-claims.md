@@ -1,10 +1,6 @@
 # Custom claims in the ID token
 
-A custom attribute on the Cognito user arrives in their ID token as the claim `custom:<name>`, always a string. The API and the page can then act on it without a database read. The names below come from the word limit; [usage-limits.md](usage-limits.md) has that example in full.
-
-## When to use a claim
-
-For a small fact about the user that many requests need and that changes rarely: at a limit, a plan, a role.
+A custom attribute on the Cognito user arrives in their ID token as the claim `custom:<name>`, always a string. Use one for a small fact that many requests need and that rarely changes: at a limit, a plan, a role. The example is the word limit; [usage-limits.md](usage-limits.md) has the rest of it.
 
 ## Add the attribute (CDK)
 
@@ -19,8 +15,8 @@ readAttributes: new cognito.ClientAttributes()
 writeAttributes: new cognito.ClientAttributes().withStandardAttributes({ email: true }),
 ```
 
-- `readAttributes` puts it in the token. **Never add it to `writeAttributes`**, which would let users change it themselves. Test both.
-- Cognito can't rename or remove a custom attribute later, so choose the name with care.
+- `readAttributes` puts it in the token. **Never add it to `writeAttributes`**, which would let users change it. Test both.
+- Cognito can't rename or remove a custom attribute later.
 
 ## Set the value
 
@@ -30,7 +26,7 @@ writeAttributes: new cognito.ClientAttributes().withStandardAttributes({ email: 
 
 ## Act on it in the API (Go)
 
-The API Gateway Cognito authorizer has already verified the token. The API makes the decision; the page only reflects it.
+The authorizer has already verified the token. The API decides; the page only reflects it.
 
 ```go
 // claim returns a claim from the caller's ID token, or "" when it is missing.
@@ -41,11 +37,11 @@ func claim(event events.APIGatewayProxyRequest, name string) string {
 }
 ```
 
-A missing claim gets the stricter treatment, so compare with the value that allows the action: `claim(event, "custom:at_word_limit") != "false"` blocks. Otherwise a broken setup goes unnoticed.
+Treat a missing claim as the stricter value: block when `claim(event, "custom:at_word_limit") != "false"`.
 
 ## Act on it in the page (Angular)
 
-Add to the `Auth` service, and give each claim its own method there so pages never handle claim names:
+Add to the `Auth` service, with one method per claim so pages never handle claim names:
 
 ```typescript
 async claim(name: string, forceRefresh = false): Promise<string | undefined> {
@@ -54,13 +50,13 @@ async claim(name: string, forceRefresh = false): Promise<string | undefined> {
 }
 ```
 
-The page loads the value into a signal and uses it to hide, disable or explain. It must also handle the API's refusal, since the API may know first.
+The page must also handle the API's refusal.
 
 ## Stale tokens
 
-A token keeps its old claims until it is refreshed: when it expires, or with `forceRefresh`. So decide for each claim what a stale value does:
+A token keeps its old claims until it expires or is refreshed with `forceRefresh`. Decide for each claim what a stale value does:
 
 - **It wrongly blocks the user:** refresh once and check again before blocking them.
-- **It wrongly allows something:** the user keeps that until their token expires. Accept it, shorten `idTokenValidity`, or check the database in the API instead.
+- **It wrongly allows something:** accept it until the token expires, shorten `idTokenValidity`, or check the database in the API instead.
 
 Don't refresh on every page load, and don't poll.

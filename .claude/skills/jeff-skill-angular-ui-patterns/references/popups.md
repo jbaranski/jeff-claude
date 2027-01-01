@@ -10,7 +10,7 @@
 
 ## The box
 
-Every popup uses this one component: a white double-bordered box centered over a dimmed page.
+Every popup uses this component.
 
 ```ts
 @Component({
@@ -147,16 +147,16 @@ private editFields(row: Entry) {
 }
 ```
 
-- `Save` checks every field, sends them in one request, then closes the popup and updates the row. If that fails, the popup stays open with the message. Enter doesn't save.
-- An emptied optional field is saved as `null`, which removes the value.
-- Keep the button text `Save` while the request runs; the spinner covers the page, and `submit()` ignores a second click.
+- One `Save` sends every field in one request. Enter doesn't save.
+- An emptied optional field is saved as `null`.
+- Keep the button text `Save` while the request runs.
 - Date fields take the same classes. Selects and fields that don't apply follow [entry-form.md](entry-form.md).
-- Group small related fields in one popup. Label each field; a single field needs no label, because the first line names it.
+- Group small related fields in one popup. A single field needs no label.
 - More than two actions go in the same row between `Save` and `Cancel`, in `text-success` or `text-warning`.
 
 ## Rows in an edit popup
 
-An extra for a record that holds a short list, such as tags. The rows take the place of the labeled fields; the first line, message, `Save` and `Cancel` stay the same.
+For a record that holds a short list, such as tags, rows take the place of the labeled fields.
 
 <!-- prettier-ignore -->
 ```html
@@ -219,7 +219,6 @@ removeTag(key: string): void {
 
 - `X` removes the row without asking, because nothing is saved until `Save`.
 - `Save` first adds a new row the user typed but didn't add: `if (this.newTag.key().value().trim() && !this.addTag()) return;`. A click outside the box counts it as a change.
-- Suggest values already used on other records, minus the ones on this record.
 - When each change should save by itself, use [a list the user manages](user-popup.md#managed-list) instead.
 
 ## List popup
@@ -255,7 +254,7 @@ The popup stays open after an action; the clicked word changes to what happened 
 
 ## Rules
 
-- One popup at a time; never open one from another. Anything that leads elsewhere closes it first.
-- Keep the popup in an `@if`, so it is created fresh each time and unsaved edits go when it closes.
+- One popup at a time; never open one from another.
+- Keep the popup in an `@if`.
 - `Cancel` and `X` close at once. Only a click outside asks, and only when an edit popup has changes.
 - Ask yes/no questions with the browser's `confirm()`, not a popup.

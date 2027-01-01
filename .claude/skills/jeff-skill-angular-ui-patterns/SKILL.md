@@ -5,9 +5,9 @@ description: My standard look and UI patterns for Angular + Tailwind apps, with 
 
 # Angular UI Patterns
 
-One plain look for every signed-in screen: black text on white, gray double borders, colored words for actions. When a screen needs one of these patterns, copy it exactly; don't invent a variant or add a component library. Change only the labels, names, starting state and content, plus any option the pattern's reference file allows.
+Copy these patterns exactly; change only labels, names and content. No variants, no component library.
 
-If the repo's `CLAUDE.md` sets a different look, follow that and use only the patterns it doesn't cover.
+If the repo's `CLAUDE.md` sets a different look, that wins.
 
 ## Patterns (read on demand)
 
@@ -27,10 +27,10 @@ If the repo's `CLAUDE.md` sets a different look, follow that and use only the pa
 ## Rules for every pattern
 
 - **Actions are colored words**, a `<span>` (or the whole table cell) with `cursor-pointer` and `(click)`: `text-link` to open, edit, add or save, `text-destructive` to delete, close or cancel. Real buttons are only the collapsible heading and a page form's `Save`.
-- An unavailable action stays in place as `text-faint-foreground` with no `cursor-pointer`, and its handler returns early.
+- An unavailable action stays, as `text-faint-foreground` without `cursor-pointer`.
 - Delete and close are a capital `X`, never `×` or an icon. Use `-`, not `—`. No icons except the collapsible's chevron.
-- **Every delete or removal asks first**: `confirm('Are you sure you want to delete <name>?')`, naming the thing as the user sees it. Always the word "delete".
-- **Messages** are one line on `bg-error pl-1`, next to what failed: `mt-4 text-sm` on a page, `mt-2 text-xs` in the user popup, `mb-2` above the actions in an edit popup. Clear the message when the user tries again. No toasts.
+- **Every delete or removal asks first**: `confirm('Are you sure you want to delete <name>?')`.
+- **Messages** are one line on `bg-error pl-1`, next to what failed: `mt-4 text-sm` on a page, `mt-2 text-xs` in the user popup, `mb-2` above the actions in an edit popup. No toasts.
 - **Spacing**: `mt-4` between blocks on a page, `mt-3` between lines in a popup, `<hr class="my-4 border-line" />` between sections.
 - No cards, shadows, rounded containers, colored buttons or hover effects, except on the landing page.
 - No ARIA, roles, `tabindex`, keyboard or focus code unless the user asks for accessibility.
