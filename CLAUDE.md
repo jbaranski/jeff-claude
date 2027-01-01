@@ -60,6 +60,7 @@ plugins/jeff-plugin-{tech}/
     jeff-skill-lean-review                   ← symlink (always)
     jeff-skill-env-vars                      ← symlink (if the stack reads env vars)
     jeff-skill-generated-ids                 ← symlink (if the stack creates records)
+    jeff-skill-cognito-limits                ← symlink (if the stack can enforce a per-user limit)
     jeff-skill-github-actions                ← symlink (if the stack has CI)
     jeff-skill-install-nodejs                ← symlink (if agents need it)
     jeff-skill-install-prettier              ← symlink (if agents need it)

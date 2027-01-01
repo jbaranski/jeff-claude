@@ -1,6 +1,6 @@
 ---
 name: jeff-skill-angular-aws-cognito
-description: Integrate AWS Cognito authentication into a zoneless, signal-based Angular app using AWS Amplify v6 and the Cognito hosted UI — Amplify setup, auth service, functional guard, OAuth callback, and an interceptor that attaches the ID token to API calls. Use when adding login, sign-out, or route protection to an Angular app with AWS Cognito.
+description: Integrate AWS Cognito authentication into a zoneless, signal-based Angular app using AWS Amplify v6 and the Cognito hosted UI — Amplify setup, auth service, functional guard, OAuth callback, and an interceptor that attaches the ID token to API calls, and reading custom claims from the token. Use when adding login, sign-out, route protection, or a page that depends on a token claim to an Angular app with AWS Cognito.
 ---
 
 # Angular + AWS Cognito (Amplify v6, hosted UI)
@@ -29,4 +29,9 @@ If the backend expects something else, change the interceptor, not every call si
 - Mock `aws-amplify/auth` (`fetchAuthSession`, `signInWithRedirect`, `signOut`) with `vi.mock`; never hit Cognito from unit tests.
 - Cover: guard allows with tokens and redirects without; interceptor adds the header only for `environment.api`; callback navigates on `signInWithRedirect` and shows the error state on failure.
 
-First-time setup, with all the code: [references/setup.md](references/setup.md).
+## References (read on demand)
+
+| Read                                                     | When                                                                     |
+| -------------------------------------------------------- | ------------------------------------------------------------------------ |
+| [references/setup.md](references/setup.md)               | First-time setup, with all the code                                      |
+| [references/token-claims.md](references/token-claims.md) | The page needs something from the user's token, such as being at a limit |
