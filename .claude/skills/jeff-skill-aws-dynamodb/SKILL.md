@@ -9,7 +9,7 @@ description: DynamoDB design and usage standards — queries before keys, one ta
 
 - **Queries first.** List every read and write the app needs, then choose keys. Each query names the table or index that serves it; a query with none means the design isn't finished.
 - **One table per kind of record**, not single-table design. On-demand billing.
-- **Composite partition keys** (`{user_id}#{tag}`, `{family_id}#{baby_id}`) so each list is one `Query`. Also store the parts as plain attributes and read those. Split a key only when its parts are generated IDs, which can't contain `#`.
+- **Composite partition keys** (`{user_id}#{tag}`, `{family_id}#{baby_id}`) so each list is one `Query`. Also store the parts as plain attributes and read those; never parse a key apart.
 - **Tenant in the key.** Key data under its owner, and take the owner from the authenticated caller, never from the request. Reading another user's data first checks the relationship, such as a friendship.
 - Two-way relationships are two items, one per direction, written in one transaction.
 - **Common attributes:** `id`, `created_at` (ISO 8601, set once), `updated_at` (ISO 8601, every write, on items that can change), `expires_at` (epoch seconds, TTL).
@@ -33,13 +33,13 @@ Before adding a GSI, trace every write path (create, update, delete, batch) of e
 ## Reads and writes
 
 - No `Scan` in an API or a recurring job.
-- A filter expression pays for everything it discards. Use one only within a single user's or family's items, such as a search box, and say why in a comment.
+- A filter expression pays for everything it discards. Use one only within a single user's or family's items, such as a search box, and say why in a comment. `Limit` counts items before the filter, so a filtered page can come back empty with more to read.
 - Lists that can grow are returned a page at a time with a `Limit` and a cursor, querying until the page is full. Loops over `LastEvaluatedKey` have a maximum page count.
 - Eventually consistent reads by default. Consistent for authorization, a read that decides a write, and returning what the request just wrote.
 - Update with one conditional `UpdateItem`. Reading first to validate is fine; writing back a number computed from that read loses concurrent changes, so count with `ADD`.
 - `attribute_not_exists` on create and `attribute_exists` on update, so an update can't create a partial item.
-- **Transactions** only when several items must change together; they cost double. Otherwise a single write, or a stream. The API doesn't retry a transaction conflict; it returns a 500.
-- `BatchGetItem` for many known keys, never one `GetItem` per row. Log a warning when `UnprocessedKeys` comes back, and retry them if a missing row would make the result wrong rather than just incomplete.
+- **Transactions** only when several items must change together; they cost double. Otherwise a single write, or a stream. Retry a `TransactionConflict` up to 3 times with backoff, since nothing was written; never retry a `ConditionalCheckFailed`.
+- `BatchGetItem` for many known keys, never one `GetItem` per row. Send at most 100 keys per call, retry `UnprocessedKeys` with backoff, and return an error if some remain. Never return a partial result as if it were complete.
 
 ## Streams
 
