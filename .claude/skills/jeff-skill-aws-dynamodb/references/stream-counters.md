@@ -1,96 +1,95 @@
 # Guarding a Stream Count Against Repeats
 
-**Only when the user has confirmed they want it.** The default is a plain `ADD` and a program that rebuilds the count.
+**Only when the user has confirmed they want it.**
 
-Lambda delivers each stream record **at least** once, so `ADD count 1` alone counts a repeated event twice. Write a marker for the event in the same transaction as the count. Both are saved or neither is, so a repeat finds the marker and changes nothing.
+Save a marker for the event in the same transaction as the count, so a repeated event finds its marker and changes nothing. This is the marker item approach in AWS's [Implement resource counters with Amazon DynamoDB](https://aws.amazon.com/blogs/database/implement-resource-counters-with-amazon-dynamodb/).
 
-This is the "transaction with a marker item" approach in AWS's [Implement resource counters with Amazon DynamoDB](https://aws.amazon.com/blogs/database/implement-resource-counters-with-amazon-dynamodb/).
+**Not needed** when the handler can work out the value from the source records, such as the latest entry: `SET` it, since setting it twice is harmless.
 
-## First, avoid needing it
+## The guard
 
-When the handler can work out the value from the source records, such as the latest entry, `SET` that. Setting it twice is harmless and needs no marker. Use the marker when the new value depends on the stored one: `ADD`, or reading a total and setting total + change.
-
-## The marker
-
-- **Table:** the app's ephemeral table (partition key `code`, TTL `expires_at`).
-- **Key:** `event#{handler}#{eventID}`. A record keeps its `eventID` on every delivery. The handler name lets two handlers process the same event.
-- **Expiry:** 48 hours. Stream records last 24, so a repeat can't arrive after its marker is gone.
+The marker goes in the app's ephemeral table (partition key `code`, TTL `expires_at`). `attrS` and `attrN` build string and number attribute values, and `s.now` is `time.Now`.
 
 ```go
 const (
-	markerTTL   = 48 * time.Hour
-	maxAttempts = 5
+	handlerName    = "item-event-handler" // unique to this handler: others may process the same events
+	ephemeralTable = "AppEphemeral"
+
+	// markerTTL outlives every repeat: stream records last 24 hours.
+	markerTTL = 48 * time.Hour
+
+	conditionFailed = "ConditionalCheckFailed"
+	writeConflict   = "TransactionConflict"
 )
 
-// errNotApplied means an update's own condition failed, so nothing was written.
-var errNotApplied = errors.New("update condition failed")
+// errNotCounted means the update's own condition failed, so nothing was written.
+var errNotCounted = errors.New("condition on the count failed")
 
-// applyOnce runs updates unless this event has already been applied.
-func (s *Service) applyOnce(ctx context.Context, eventID string, updates ...*types.Update) error {
-	items := []types.TransactWriteItem{{Put: &types.Put{
+// countOnce runs the update and saves a marker for the event in one transaction. A repeated event finds its
+// marker, changes nothing and returns nil. Call it once per eventID: a second call would look like a repeat.
+func (s *Service) countOnce(ctx context.Context, eventID string, update *types.Update) error {
+	marker := &types.Put{
 		TableName: aws.String(ephemeralTable),
 		Item: map[string]types.AttributeValue{
-			"code":       &types.AttributeValueMemberS{Value: "event#entry-event-handler#" + eventID},
-			"expires_at": &types.AttributeValueMemberN{Value: strconv.FormatInt(s.now().Add(markerTTL).Unix(), 10)},
+			"code":       attrS("event#" + handlerName + "#" + eventID),
+			"expires_at": attrN(strconv.FormatInt(s.now().Add(markerTTL).Unix(), 10)),
 		},
 		ConditionExpression: aws.String("attribute_not_exists(code)"),
-	}}}
-	for _, u := range updates {
-		items = append(items, types.TransactWriteItem{Update: u})
 	}
+	_, err := s.dynamo.TransactWriteItems(ctx, &dynamodb.TransactWriteItemsInput{
+		TransactItems: []types.TransactWriteItem{{Put: marker}, {Update: update}},
+	}, retryConflicts)
 
-	for attempt := 1; ; attempt++ {
-		_, err := s.dynamo.TransactWriteItems(ctx, &dynamodb.TransactWriteItemsInput{TransactItems: items})
-		if err == nil {
-			return nil
-		}
-		var cancelled *types.TransactionCanceledException
-		if !errors.As(err, &cancelled) {
-			return fmt.Errorf("applying event %s: %w", eventID, err)
-		}
-		switch {
-		case hasReason(cancelled.CancellationReasons[:min(1, len(cancelled.CancellationReasons))], "ConditionalCheckFailed"):
-			return nil // the marker exists: already applied
-		case hasReason(cancelled.CancellationReasons, "ConditionalCheckFailed"):
-			return errNotApplied
-		case !hasReason(cancelled.CancellationReasons, "TransactionConflict") || attempt == maxAttempts:
-			return fmt.Errorf("applying event %s: %w", eventID, err)
-		}
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		case <-time.After(time.Duration(attempt) * 50 * time.Millisecond):
-		}
+	markerCode, updateCode := cancelCodes(err)
+	switch {
+	case err == nil, markerCode == conditionFailed:
+		return nil
+	case markerCode == "None" && updateCode == conditionFailed:
+		return errNotCounted
+	default:
+		return fmt.Errorf("counting event %s: %w", eventID, err)
 	}
 }
 
-func hasReason(reasons []types.CancellationReason, code string) bool {
-	return slices.ContainsFunc(reasons, func(r types.CancellationReason) bool { return aws.ToString(r.Code) == code })
+// cancelCodes returns why the marker and the update were cancelled, or "" when err isn't a cancelled transaction.
+func cancelCodes(err error) (marker, update string) {
+	var cancelled *types.TransactionCanceledException
+	if !errors.As(err, &cancelled) || len(cancelled.CancellationReasons) != 2 {
+		return "", ""
+	}
+	return aws.ToString(cancelled.CancellationReasons[0].Code), aws.ToString(cancelled.CancellationReasons[1].Code)
+}
+
+// conflictRetryer also retries write conflicts, which the SDK doesn't. It keeps the client's attempts and backoff.
+type conflictRetryer struct{ aws.RetryerV2 }
+
+func (r conflictRetryer) IsErrorRetryable(err error) bool {
+	marker, update := cancelCodes(err)
+	return marker == writeConflict || update == writeConflict || r.RetryerV2.IsErrorRetryable(err)
+}
+
+func retryConflicts(o *dynamodb.Options) {
+	if r, ok := o.Retryer.(aws.RetryerV2); ok { // every retryer in the SDK is one
+		o.Retryer = conflictRetryer{r}
+	}
 }
 ```
 
-Put every count the event changes in the one call. A transaction can't touch the same item twice, so combine changes to one item into one update.
-
-`errNotApplied` means the count's own condition failed: the row is gone, or the count is already 0. Log it and carry on, since a retry would fail the same way.
+- **One count per call.** A second call with the same ID is dropped as a repeat. For an event that changes two counts, call it once for each, with `eventID + "#old"` and `eventID + "#new"`. Handle `errNotCounted` from each call separately, so a failed condition on the first doesn't skip the second.
+- **`errNotCounted`:** the row is gone, or the count is already 0. Log a warning with the event ID and treat that count as handled.
+- **Any other error:** the record failed. Never treat every cancelled transaction as a repeat, or conflicts lose events.
+- **`ClientRequestToken` can't replace the marker.** It recognizes a repeat for only 10 minutes.
+- **Still provide the rebuild program.** Events that end in the DLQ are never counted.
 
 ## Acting on the new count
 
-A transaction can't return the new value, and a repeat returns without changing anything. When something outside DynamoDB depends on the count, such as a limit flag in Cognito, read the count with a consistent read after `applyOnce` returns and set the flag from it every time. Compare with `>=`, not `==`, so a repeat after a failed Cognito call still sets it.
+A transaction doesn't return the new count. To set something outside DynamoDB from it, such as a limit flag in Cognito, do a consistent read after every `nil` from `countOnce`, repeats included, and set the flag both ways from `count >= limit`. A retry after a failed Cognito call then still sets it. Events handled at the same time can set the flag out of order, so where the limit must hold, check the count itself.
 
-## Ways to get this wrong
+## Cost
 
-- **Marker and count as two separate writes.** A crash between them either loses the event or counts it twice.
-- **Treating every cancelled transaction as a repeat.** Only the marker's own reason, at index 0, means that. Treating a conflict the same way would silently lose the event.
-- **Relying on `ClientRequestToken`.** It only recognizes a repeat for 10 minutes, and Lambda can retry for up to 24 hours.
-
-## Cost and limits
-
-- Each event costs about 4 write units instead of 1: two items, doubled by the transaction.
-- Every event for one counter writes the same item, so a very busy counter causes conflicts and throttling. Past roughly a few hundred events a second on one counter, aggregate each batch or split the counter instead.
-- The marker stops repeats of an event. It doesn't recover events that ended in the dead-letter queue, so still provide a way to rebuild counts from the source records.
+About 4 write units per event instead of 1, for items up to 1 KB. Events for the same counter can conflict, so a very busy one needs another design, such as adding up each batch first.
 
 ## Tests
 
-Against DynamoDB Local: the same event five times in a row, and fifty times at once, counts once; a transaction that fails leaves no marker, so the retry still counts.
-
-With a fake client, because DynamoDB Local doesn't reproduce write conflicts: a conflict is retried, an endless conflict returns an error, and a failed condition on the count is not treated as a repeat.
+- **DynamoDB Local:** the same event five times in a row, and fifty times at once, counts once. A failed transaction leaves no marker, so the event still counts later.
+- **Real SDK client against a fake HTTP server**, because DynamoDB Local doesn't produce conflicts: a conflict is retried, an endless one returns an error, and a failed condition is not retried.
