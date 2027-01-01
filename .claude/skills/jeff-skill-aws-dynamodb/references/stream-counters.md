@@ -1,4 +1,6 @@
-# Counting From a Stream
+# Guarding a Stream Count Against Repeats
+
+**Only when the user has confirmed they want it.** The default is a plain `ADD` and a program that rebuilds the count.
 
 Lambda delivers each stream record **at least** once, so `ADD count 1` alone counts a repeated event twice. Write a marker for the event in the same transaction as the count. Both are saved or neither is, so a repeat finds the marker and changes nothing.
 

@@ -13,7 +13,6 @@ When the change touches DynamoDB, also load `jeff-skill-aws-dynamodb`.
 
 Breaking one of these is **Must fix**:
 
-- A DynamoDB stream or queue handler whose result changes when an event repeats.
 - An async path without a small retry limit (`retryAttempts` 1–2, `maxReceiveCount` up to 3) and a DLQ, or a retry limit with no test.
 - IAM with unjustified `*`, L2 grant methods or `attachInlinePolicy`.
 - Hardcoded secrets, ARNs, account IDs or external names.

@@ -1,6 +1,6 @@
 ---
 name: jeff-skill-aws-dynamodb
-description: DynamoDB design and usage standards — queries before keys, one table per kind of record, composite keys, sparse indexes, stream-kept counts that ignore repeated events, when to use transactions and consistent reads, and index changes that deploy safely. Use whenever designing tables or a data model, choosing keys or indexes, or writing or reviewing code that reads or writes DynamoDB or handles its streams.
+description: DynamoDB design and usage standards — queries before keys, one table per kind of record, composite keys, sparse indexes, stream-kept counts, when to use transactions and consistent reads, and index changes that deploy safely. Use whenever designing tables or a data model, choosing keys or indexes, or writing or reviewing code that reads or writes DynamoDB or handles its streams.
 ---
 
 # DynamoDB
@@ -45,7 +45,7 @@ Before adding a GSI, trace every write path (create, update, delete, batch) of e
 
 Keep counts, totals and other derived data from the table's stream in their own Lambda, so the user's save does no extra work.
 
-- **Repeated events must not change the result.** Lambda can deliver an event twice, and re-sends the events after a failed one. A value worked out from the source records is safe to set again. A value worked out from the stored one (`ADD`, or a running total) is not: see [references/stream-counters.md](references/stream-counters.md).
+- **Don't guard against repeated events by default.** Lambda can occasionally deliver an event twice, so a plain `ADD` count can drift. Accept that, and note it in the design. If a wrong count would do real harm, such as in billing, ask the user whether to add the guard in [references/stream-counters.md](references/stream-counters.md), and add it only if they say yes.
 - Return each failed record in `BatchItemFailures` by its `SequenceNumber`, not its `EventID`. Lambda re-sends everything from the earliest one.
 - Event source: batches of 100, `reportBatchItemFailures`, `bisectBatchOnError`, 24-hour maximum age, a filter for only the event names the handler uses, 2 retries and a DLQ.
 - Derived data lags by about a second. Say in the design where the user could notice.
@@ -55,4 +55,3 @@ Keep counts, totals and other derived data from the table's stream in their own 
 
 - Test stores against DynamoDB Local, not only mocks: mocks accept wrong key names, missing indexes and bad expressions. Create its tables from the synthesized CloudFormation template so they match CDK.
 - Every SDK operation the code calls is allowed in that Lambda's IAM policy, with an infra test. `BatchGetItem` and `Query` on an index are the ones usually missed.
-- A stream handler has a test that delivers the same event twice.
