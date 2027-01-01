@@ -7,51 +7,48 @@ description: DynamoDB design and usage standards — queries before keys, one ta
 
 ## Design
 
-- **Queries first.** List every read and write the app needs, then choose keys. Each query names the table or index that serves it; a query with none means the design isn't finished.
-- **One table per kind of record**, not single-table design. On-demand billing.
-- **Composite partition keys** (`{user_id}#{tag}`, `{family_id}#{baby_id}`) so each list is one `Query`. Also store the parts as plain attributes and prefer reading those. Splitting the key is fine when no part can contain the separator, such as generated IDs; text a user typed can.
-- **Tenant in the key.** Key data under its owner, and take the owner from the authenticated caller, never from the request. Reading another user's data first checks the relationship, such as a friendship.
-- Two-way relationships are two items, one per direction, written in one transaction.
-- **Common attributes:** `id`, `created_at` (ISO 8601, set once), `updated_at` (ISO 8601, every write, on items that can change), `expires_at` (epoch seconds, TTL).
-- **Deleting deletes the item**, with no soft-delete flag. TTL is only for short-lived records, such as invite codes. TTL deletes late, so reads treat an expired item as absent.
+- **Queries first.** List every read and write, then choose keys. Name the table or index that serves each query; one with none means the design isn't finished.
+- **One table per kind of record**, not single-table design, so each table stays easy to read and change. On-demand billing.
+- **Composite partition keys** (`{family_id}#{baby_id}`) so each list is one `Query`. Also store the parts as attributes and prefer reading those: splitting the key breaks if a part can contain `#`.
+- **Key data under its owner**, and take the owner from the authenticated caller, never from the request.
+- Two-way relationships, such as friends, are two items written in one transaction.
+- **Common attributes:** `created_at` and `updated_at` (ISO 8601), `expires_at` (epoch seconds, TTL).
+- **Deleting deletes the item**, with no soft-delete flag. TTL is for short-lived records, such as invite codes, and deletes late, so reads treat an expired item as absent.
 - Table names are constants in code, not environment variables.
 
 ## Indexes
 
-Before adding a GSI, trace every write path (create, update, delete, batch) of each key attribute, with one line per attribute in the design.
+Before adding a GSI, check that every create, update and delete keeps its key attributes right.
 
-- Written on every path: plain GSI, no synthetic marker attribute.
-- Conditional on a business rule, such as an opt-in flag: sparse GSI. Write the attribute when the condition holds, remove it when it doesn't, and name the condition.
-- **Sort by the field the user sees.** A copied timestamp drifts unless every write path updates it.
-- Use the smallest projection that answers the query without a second read: `KEYS_ONLY`, then `INCLUDE`, then `ALL`.
-- A local secondary index only when the list must show a write at once. It can only be created with the table, and limits each partition key to 10 GB.
+- Use a sparse GSI for a conditional list, such as users who opted in: write the key attribute when the condition holds and remove it when it doesn't.
+- **Sort by the field the user sees.** A copied timestamp drifts unless every write updates it.
+- Use the smallest projection that avoids a second read: `KEYS_ONLY`, then `INCLUDE`, then `ALL`.
+- Use a local secondary index only when a list must show a write at once. It can only be created with the table, and limits each partition key to 10 GB.
 
-**Changing a deployed index:** its keys and projection can't be edited, and CloudFormation allows one index created or deleted per table per deploy. Add `<Name>V2` in one deploy, switch the code, then delete the old one in a later deploy.
+**Changing a deployed index:** its keys and projection can't be edited, and a deploy can create or delete only one index per table. Add `<Name>V2`, switch the code, then delete the old index in a later deploy.
 
 **Changing a deployed table's keys** replaces the table and its data. Stop and ask the user first.
 
 ## Reads and writes
 
-- No `Scan` in an API or a recurring job.
-- A filter expression pays for everything it discards. Use one only within a single user's or family's items, such as a search box, and say why in a comment. `Limit` counts items before the filter, so a filtered page can come back empty with more to read.
-- Lists that can grow are returned a page at a time with a `Limit` and a cursor, querying until the page is full. Loops over `LastEvaluatedKey` have a maximum page count.
-- Eventually consistent reads by default. Consistent for authorization, a read that decides a write, and returning what the request just wrote.
-- Update with one conditional `UpdateItem`. Reading first to validate is fine; writing back a number computed from that read loses concurrent changes, so count with `ADD`.
-- `attribute_not_exists` on create and `attribute_exists` on update, so an update can't create a partial item.
-- **Transactions** only when several items must change together; they cost double. Otherwise a single write, or a stream. Retry a `TransactionConflict` up to 3 times with backoff, since nothing was written; never retry a `ConditionalCheckFailed`.
-- `BatchGetItem` for many known keys, never one `GetItem` per row. Send at most 100 keys per call, retry `UnprocessedKeys` with backoff, and return an error if some remain. Never return a partial result as if it were complete.
+- No `Scan` in an API or a recurring job: it reads, and bills for, the whole table.
+- A filter also bills for what it discards, so use one only within one owner's items. `Limit` applies before the filter, so an empty page can still have more after it.
+- Return lists that can grow a page at a time, with a cursor. Cap every `LastEvaluatedKey` loop, and return a cursor or an error at the cap, never a silently short list.
+- Read eventually consistent by default. Use consistent reads for authorization, for a read that decides a write, and to return what was just written.
+- Count with `ADD`, not by reading a number and writing it back, which loses concurrent changes.
+- Use `attribute_not_exists` on create and `attribute_exists` on update, so an update can't create a partial item. Skip it only for a deliberate upsert.
+- **Transactions** only when several items must change together; they cost double. Retry a `TransactionConflict` a few times with backoff, because the SDK doesn't.
+- `BatchGetItem` for many known keys, at most 100 per call. Retry `UnprocessedKeys` with backoff, and return an error if some remain.
 
 ## Streams
 
-Keep counts, totals and other derived data from the table's stream in their own Lambda, so the user's save does no extra work.
+Keep counts and totals from the table's stream in their own Lambda, so the user's save does no extra work. They lag by about a second; say in the design where the user could notice.
 
-- **Don't guard against repeated events by default.** Lambda can occasionally deliver an event twice, so a plain `ADD` count can drift. Accept that, and note it in the design. If a wrong count would do real harm, such as in billing, ask the user whether to add the guard in [references/stream-counters.md](references/stream-counters.md), and add it only if they say yes.
-- Return each failed record in `BatchItemFailures` by its `SequenceNumber`, not its `EventID`. Lambda re-sends everything from the earliest one.
-- Event source: batches of 100, `reportBatchItemFailures`, `bisectBatchOnError`, 24-hour maximum age, a filter for only the event names the handler uses, 2 retries and a DLQ.
-- Derived data lags by about a second. Say in the design where the user could notice.
-- Every derived value can be rebuilt from its source records by a one-off program in `backbook/`.
+- **Stop at the first failed record** and return its `SequenceNumber` (not `EventID`) in `BatchItemFailures`. Lambda re-sends everything from that record on, so handling later ones first would count them twice.
+- **Don't guard against other repeats by default.** Lambda can occasionally deliver an event twice, so a count can drift; provide a program that rebuilds it from the source records. If a wrong count would do real harm, such as in billing, ask the user whether to add the guard in [references/stream-counters.md](references/stream-counters.md).
+- Event source: batches of 100, `reportBatchItemFailures`, `bisectBatchOnError`, 24-hour maximum age, 2 retries, a DLQ, and a filter for the event names the handler uses.
 
 ## Tests
 
-- Test stores against DynamoDB Local, not only mocks: mocks accept wrong key names, missing indexes and bad expressions. Create its tables from the synthesized CloudFormation template so they match CDK.
-- Every SDK operation the code calls is allowed in that Lambda's IAM policy, with an infra test. `BatchGetItem` and `Query` on an index are the ones usually missed.
+- Test stores against DynamoDB Local as well as mocks, which accept wrong key names, missing indexes and bad expressions.
+- Infra tests check that each Lambda's IAM policy allows every operation it calls. `BatchGetItem` and `Query` on an index are the ones usually missed.
