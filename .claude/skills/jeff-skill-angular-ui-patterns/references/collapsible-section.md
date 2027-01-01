@@ -1,7 +1,5 @@
 # Collapsible section
 
-A heading with a chevron that opens and closes the content below it.
-
 <!-- prettier-ignore -->
 ```html
 <button
@@ -36,16 +34,11 @@ readonly showDetails = signal(true);
 
 - **Ask the user first**, for each section, unless they already said: does it start open or closed, and does it need a user setting for that? Don't save the state unless asked.
 - The label is a fixed noun ("New entry"), never "Show ..." / "Hide ...". Only the chevron shows the state: right when closed, down when open.
-- The whole heading is the click target.
-- One boolean signal per section; sections open and close independently.
-- Content goes in `@if`, not hidden with CSS. The section's save button and error message go inside it too.
+- Content goes in `@if`, with the section's save button and error message.
 - Controls that also affect content outside the section stay outside the `@if`.
-- Form state lives in the parent component, outside the `@if`, so typed values survive a close and reopen.
+- Form state lives in the parent component, so typed values survive closing.
 - Minor toggle inside a section: on the button, replace `text-foreground text-lg font-bold` with `text-link text-sm font-medium`; drop `text-muted-foreground` from the chevron.
-- If the app's `@theme` lacks a color used here (`foreground`, `muted-foreground`, `link`), add it. `--color-link` is `oklch(62.3% 0.214 259.815)`.
-- Inline SVG only, no icon library or text character.
-- No ARIA or keyboard code unless the user asks for accessibility.
-- Where the screen spaces blocks with `mt-4`, wrap the button in `<div class="mt-4">` and put top margins on the blocks inside the `@if`, so closing leaves no gap.
+- Where the screen spaces blocks with `mt-4`, wrap the button in `<div class="mt-4">` and put top margins on the blocks inside the `@if`.
 
 ## With a user setting
 
@@ -58,8 +51,7 @@ readonly showDetails = linkedSignal(() => !this.detailsCollapsed());
 ```
 
 - Keep the separate `computed()`: without it, reloading or saving any other setting resets the section.
-- Changing the setting opens or closes the section at once.
-- The section may flip once when the settings load. Accept it; write no code for it.
+- The section may flip once when the settings load. Accept it.
 
 ## Values that build on their own last result
 
@@ -72,11 +64,3 @@ Angular doesn't update a value nothing on screen reads. A `linkedSignal` that us
   <p>{{ total }}</p>
 }
 ```
-
-## Tests
-
-- Content is present when open and gone when closed; the label and everything outside stay the same.
-- `rotate-90` follows the state.
-- Typed values survive a close and reopen.
-- User setting: the state before and after the settings load; changing it applies at once; reloading or saving another setting leaves the section alone.
-- Value read above the `@if`: a change made while closed shows after reopening.

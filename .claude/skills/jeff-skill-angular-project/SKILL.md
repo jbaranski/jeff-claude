@@ -36,7 +36,7 @@ Signal-first and zoneless, on v22 or later (check `package.json`). Where the pro
 - Never call a component method just to format a value. Use pipes: `date:'MM/dd/yyyy':'UTC'` (not `toLocaleDateString()`), `number:'1.1-1'` (not `.toFixed()`), or a custom `@Pipe`.
 - Tailwind utilities only, per `jeff-skill-tailwind-design-system`: no component styles, responsive by breakpoint.
 - Animate with `animate.enter` / `animate.leave`, not `@angular/animations`.
-- Collapsible sections follow `jeff-skill-angular-ui-patterns` exactly.
+- Page layout, tables, popups, the user profile, forms and collapsible sections follow `jeff-skill-angular-ui-patterns` exactly.
 
 ## Lazy loading
 

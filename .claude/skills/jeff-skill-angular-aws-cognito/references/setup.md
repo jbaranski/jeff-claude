@@ -8,6 +8,7 @@
 - Auth service
 - Guard
 - OAuth callback
+- Sign-up
 - Routes
 - Attach the token to API calls
 
@@ -109,6 +110,15 @@ export class Auth {
     return signInWithRedirect();
   }
 
+  // Opens the hosted UI on its sign-up page instead of its sign-in page.
+  signUp(): Promise<void> {
+    return signInWithRedirect({
+      options: {
+        authSessionOpener: async (url) => window.location.assign(url.replace('/oauth2/authorize', '/signup'))
+      }
+    });
+  }
+
   async signOut(): Promise<void> {
     await signOut(); // redirects through the hosted UI to redirectSignOut
     this.authenticated.set(false);
@@ -145,18 +155,23 @@ Cognito redirects to `/callback?code=...`. Wait for Amplify's `signInWithRedirec
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Hub } from 'aws-amplify/utils';
+import { Auth } from './auth';
 
 @Component({
   selector: 'app-callback',
   template: `
     @if (error()) {
-      <p>Sign-in failed. <a href="/">Return home</a></p>
+      <div class="mx-auto mt-12 max-w-md px-4">
+        <p class="bg-error pl-1">Sign-in failed. Please try again.</p>
+        <p class="mt-4"><span class="text-link cursor-pointer" (click)="retry()">Sign in</span></p>
+      </div>
     } @else {
       <p>Signing you in…</p>
     }
   `
 })
 export class Callback {
+  private readonly auth = inject(Auth);
   readonly error = signal(false);
 
   constructor() {
@@ -170,10 +185,38 @@ export class Callback {
     });
     inject(DestroyRef).onDestroy(stop);
   }
+
+  retry(): void {
+    void this.auth.signIn();
+  }
 }
 ```
 
+The message's look comes from `jeff-skill-angular-ui-patterns`.
+
 A `/sign-in` route needs no component: protect a route with `authGuard` and link to it, or call `Auth.signIn()` from a button.
+
+## Sign-up
+
+The landing page's main button links to `/sign-up`, which sends the visitor to the hosted sign-up page, or to the dashboard if they are already signed in.
+
+**`src/app/auth/sign-up-guard.ts`**
+
+```typescript
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
+import { Auth } from './auth';
+
+export const signUpGuard: CanActivateFn = async () => {
+  const auth = inject(Auth);
+  const router = inject(Router);
+  if (await auth.isAuthenticated()) {
+    return router.parseUrl('/dashboard');
+  }
+  await auth.signUp();
+  return false;
+};
+```
 
 ## Routes
 
@@ -182,9 +225,12 @@ A `/sign-in` route needs no component: protect a route with `authGuard` and link
 ```typescript
 import { Routes } from '@angular/router';
 import { authGuard } from './auth/auth-guard';
+import { signUpGuard } from './auth/sign-up-guard';
 
 export const routes: Routes = [
   { path: '', loadComponent: () => import('./landing/landing').then((m) => m.Landing) },
+  // The guard always redirects, so the route has nothing to show.
+  { path: 'sign-up', canActivate: [signUpGuard], children: [] },
   { path: 'callback', loadComponent: () => import('./auth/callback').then((m) => m.Callback) },
   {
     path: 'dashboard',
