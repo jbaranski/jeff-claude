@@ -9,7 +9,7 @@ description: DynamoDB design and usage standards — queries before keys, one ta
 
 - **Queries first.** List every read and write the app needs, then choose keys. Each query names the table or index that serves it; a query with none means the design isn't finished.
 - **One table per kind of record**, not single-table design. On-demand billing.
-- **Composite partition keys** (`{user_id}#{tag}`, `{family_id}#{baby_id}`) so each list is one `Query`. Also store the parts as plain attributes and read those; never parse a key apart.
+- **Composite partition keys** (`{user_id}#{tag}`, `{family_id}#{baby_id}`) so each list is one `Query`. Also store the parts as plain attributes and prefer reading those. Splitting the key is fine when no part can contain the separator, such as generated IDs; text a user typed can.
 - **Tenant in the key.** Key data under its owner, and take the owner from the authenticated caller, never from the request. Reading another user's data first checks the relationship, such as a friendship.
 - Two-way relationships are two items, one per direction, written in one transaction.
 - **Common attributes:** `id`, `created_at` (ISO 8601, set once), `updated_at` (ISO 8601, every write, on items that can change), `expires_at` (epoch seconds, TTL).
