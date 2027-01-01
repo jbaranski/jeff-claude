@@ -13,7 +13,7 @@ description: DynamoDB design and usage standards — queries before keys, one ta
 - **Tenant in the key.** Key data under its owner, and take the owner from the authenticated caller, never from the request. Reading another user's data first checks the relationship, such as a friendship.
 - Two-way relationships are two items, one per direction, written in one transaction.
 - **Common attributes:** `id`, `created_at` (ISO 8601, set once), `updated_at` (ISO 8601, every write, on items that can change), `expires_at` (epoch seconds, TTL).
-- **Deleting deletes the item**, with no soft-delete flag. Keep finished records with a `status` only when the history is the point, such as a log of shares. TTL is only for short-lived records, such as invite codes. TTL deletes late, so reads treat an expired item as absent.
+- **Deleting deletes the item**, with no soft-delete flag. TTL is only for short-lived records, such as invite codes. TTL deletes late, so reads treat an expired item as absent.
 - Table names are constants in code, not environment variables.
 
 ## Indexes
@@ -23,7 +23,7 @@ Before adding a GSI, trace every write path (create, update, delete, batch) of e
 - Written on every path: plain GSI, no synthetic marker attribute.
 - Conditional on a business rule, such as an opt-in flag: sparse GSI. Write the attribute when the condition holds, remove it when it doesn't, and name the condition.
 - **Sort by the field the user sees.** A copied timestamp drifts unless every write path updates it.
-- Project what the query returns: `ALL` for a list that shows whole items, `KEYS_ONLY` for a lookup, `INCLUDE` when one or two attributes save a second read.
+- Use the smallest projection that answers the query without a second read: `KEYS_ONLY`, then `INCLUDE`, then `ALL`.
 - A local secondary index only when the list must show a write at once. It can only be created with the table, and limits each partition key to 10 GB.
 
 **Changing a deployed index:** its keys and projection can't be edited, and CloudFormation allows one index created or deleted per table per deploy. Add `<Name>V2` in one deploy, switch the code, then delete the old one in a later deploy.
