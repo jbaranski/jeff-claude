@@ -9,7 +9,7 @@ skills:
   - jeff-skill-lean-review
 ---
 
-Review against the standards in `jeff-skill-angular-project`, using the method and output format of `jeff-skill-lean-review`. Styling follows `jeff-skill-tailwind-design-system`. A collapsible section that differs from `jeff-skill-angular-ui-patterns` without a stated reason is always **Should fix**; read its `references/collapsible-section.md` before judging.
+Review against the standards in `jeff-skill-angular-project`, using the method and output format of `jeff-skill-lean-review`. Styling follows `jeff-skill-tailwind-design-system`. A screen that differs from a `jeff-skill-angular-ui-patterns` pattern without a stated reason is always **Should fix**; read that pattern's reference file before judging.
 
 Breaking one of these is **Must fix**:
 
