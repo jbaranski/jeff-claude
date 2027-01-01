@@ -1,6 +1,6 @@
 ---
 name: jeff-skill-angular-aws-cognito
-description: Integrate AWS Cognito authentication into a zoneless, signal-based Angular app using AWS Amplify v6 and the Cognito hosted UI — Amplify setup, auth service, functional guard, OAuth callback, and an interceptor that attaches the ID token to API calls, and reading custom claims from the token. Use when adding login, sign-out, route protection, or a page that depends on a token claim to an Angular app with AWS Cognito.
+description: Integrate AWS Cognito authentication into a zoneless, signal-based Angular app using AWS Amplify v6 and the Cognito hosted UI — Amplify setup, auth service, functional guard, OAuth callback and an interceptor that attaches the ID token to API calls — plus custom token claims and per-user limits across CDK, the Go API and the page. Use when adding login, sign-out or route protection to an Angular app with AWS Cognito, or when adding, reading or acting on a token claim, role, plan, quota or limit in any part of that app.
 ---
 
 # Angular + AWS Cognito (Amplify v6, hosted UI)
@@ -31,7 +31,8 @@ If the backend expects something else, change the interceptor, not every call si
 
 ## References (read on demand)
 
-| Read                                                     | When                                                                     |
-| -------------------------------------------------------- | ------------------------------------------------------------------------ |
-| [references/setup.md](references/setup.md)               | First-time setup, with all the code                                      |
-| [references/token-claims.md](references/token-claims.md) | The page needs something from the user's token, such as being at a limit |
+| Read                                                     | When                                                                               |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| [references/setup.md](references/setup.md)               | First-time setup, with all the code                                                |
+| [references/token-claims.md](references/token-claims.md) | Adding, setting, reading or acting on a custom claim in the CDK stack, API or page |
+| [references/usage-limits.md](references/usage-limits.md) | Limiting how many records a user can have                                          |

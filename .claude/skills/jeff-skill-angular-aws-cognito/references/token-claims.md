@@ -1,60 +1,75 @@
-# Reading a claim from the ID token
+# Custom claims in the ID token
 
-Custom attributes on the Cognito user arrive in the ID token as `custom:<name>`, always as strings. Read one when the page needs a fact about the user that the token already carries, such as being at a limit. It only decides what the page shows; the API makes its own check.
+## Contents
 
-The example is a word limit. `jeff-skill-cognito-limits` covers how the claim gets there and how the API enforces it.
+- [When to use a claim](#when-to-use-a-claim)
+- [Add the attribute (CDK)](#add-the-attribute-cdk)
+- [Set the value](#set-the-value)
+- [Act on it in the API (Go)](#act-on-it-in-the-api-go)
+- [Act on it in the page (Angular)](#act-on-it-in-the-page-angular)
+- [Stale tokens](#stale-tokens)
 
-Add to the `Auth` service:
+A custom attribute on the Cognito user arrives in their ID token as the claim `custom:<name>`, always a string. The API and the page can then act on it without a database read. The names below come from the word limit; [usage-limits.md](usage-limits.md) has that example in full.
+
+## When to use a claim
+
+For a small fact about the user that many requests need and that changes rarely: at a limit, a plan, a role. Anything that must be right this second stays in the database and is checked there.
+
+## Add the attribute (CDK)
 
 ```typescript
-// Only an explicit "false" means the user can add more, the same as in the API.
-async atWordLimit(): Promise<boolean> {
-  const atLimit = ({ tokens }: AuthSession) => tokens?.idToken?.payload['custom:at_word_limit'] !== 'false';
-  if (!atLimit(await fetchAuthSession())) return false;
-  // The token may be older than the user's last delete, so check a new one before blocking them.
-  return atLimit(await fetchAuthSession({ forceRefresh: true }));
+// UserPool
+customAttributes: { at_word_limit: new cognito.StringAttribute({ mutable: true }) },
+
+// App client
+readAttributes: new cognito.ClientAttributes()
+  .withStandardAttributes({ email: true, emailVerified: true })
+  .withCustomAttributes('at_word_limit'),
+writeAttributes: new cognito.ClientAttributes().withStandardAttributes({ email: true }),
+```
+
+- `readAttributes` puts it in the token. **Never add it to `writeAttributes`**, which would let users change it themselves. Test both.
+- Cognito can't rename or remove a custom attribute later, so choose the name with care.
+
+## Set the value
+
+- Only the backend sets it, with `AdminUpdateUserAttributes`, when the fact changes. The Lambda needs `cognito-idp:AdminUpdateUserAttributes` on the user pool.
+- Give every new user a starting value in the post-confirmation trigger. That Lambda's policy can't use `userPool.userPoolArn`, because the pool already depends on it; use `` `arn:aws:cognito-idp:${cdk.Aws.REGION}:${cdk.Aws.ACCOUNT_ID}:userpool/*` ``.
+- When adding a claim to an app that has users, set it on the existing ones with a one-off script first.
+
+## Act on it in the API (Go)
+
+The API Gateway Cognito authorizer has already verified the token. The API makes the decision; the page only reflects it.
+
+```go
+// claim returns a claim from the caller's ID token, or "" when it is missing.
+func claim(event events.APIGatewayProxyRequest, name string) string {
+	claims, _ := event.RequestContext.Authorizer["claims"].(map[string]any)
+	value, _ := claims[name].(string)
+	return value
 }
 ```
 
-`AuthSession` is a type from `aws-amplify/auth`. In the page:
+A missing claim gets the stricter treatment, so compare with the value that allows the action: `claim(event, "custom:at_word_limit") != "false"` blocks. Otherwise a broken setup goes unnoticed.
+
+## Act on it in the page (Angular)
+
+Add to the `Auth` service, and give each claim its own method there so pages never handle claim names:
 
 ```typescript
-private readonly auth = inject(Auth);
-readonly atWordLimit = signal(false);
-readonly addError = signal('');
-readonly wordForm = form(
-  signal({ word: '' }),
-  (f) => disabled(f.word, () => this.atWordLimit()),
-  {
-    submission: {
-      action: async (f) => {
-        this.addError.set('');
-        try {
-          await firstValueFrom(this.http.post(`${environment.api}/word`, { word: f.word().value().trim() }));
-          f().reset({ word: '' });
-        } catch (error) {
-          // 422: the limit was reached after the page loaded.
-          if (error instanceof HttpErrorResponse && error.status === 422) {
-            this.atWordLimit.set(true);
-            f().reset({ word: '' });
-          } else {
-            this.addError.set("Couldn't save");
-          }
-        }
-      }
-    }
-  }
-);
-
-constructor() {
-  // If this fails the form stays on, and the API still refuses.
-  this.auth.atWordLimit().then(
-    (atLimit) => this.atWordLimit.set(atLimit),
-    () => undefined
-  );
+async claim(name: string, forceRefresh = false): Promise<string | undefined> {
+  const { tokens } = await fetchAuthSession({ forceRefresh });
+  return tokens?.idToken?.payload[name]?.toString();
 }
 ```
 
-- A token keeps its old claims until it is refreshed: when it expires, or with `forceRefresh`. Refresh only where a stale claim would block the user, never on every page load.
-- After a delete takes the user below the limit, the form comes back on the next page load. Don't poll for it.
-- Test with `fetchAuthSession` mocked: claim `"false"`, `"true"`, missing, and `"true"` that becomes `"false"` after the refresh.
+The page loads the value into a signal and uses it to hide, disable or explain. It must also handle the API's refusal, since the API may know first.
+
+## Stale tokens
+
+A token keeps its old claims until it is refreshed: when it expires, or with `forceRefresh`. So decide for each claim what a stale value does:
+
+- **It wrongly blocks the user:** refresh once and check again before blocking them.
+- **It wrongly allows something:** the user keeps that until their token expires. Accept it, shorten `idTokenValidity`, or check the database in the API instead.
+
+Don't refresh on every page load, and don't poll.

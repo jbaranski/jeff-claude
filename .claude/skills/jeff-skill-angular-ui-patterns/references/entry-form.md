@@ -49,7 +49,7 @@ Text and date inputs are full width with a placeholder and no label. Selects are
 
 ### Limit reached
 
-When the user can't add any more, say so under the form and disable its fields. They can still view, edit and delete. For a limit on the whole account, the user's sign-in token says when it is reached: see `references/token-claims.md` in `jeff-skill-angular-aws-cognito`.
+When the user can't add any more, say so under the form and disable its fields. They can still view, edit and delete. For a limit on the whole account, the user's sign-in token says when it is reached: see `references/usage-limits.md` in `jeff-skill-angular-aws-cognito`.
 
 ```html
 <p class="mt-4 pl-1 bg-error text-sm">Word limit reached - contact support&#64;jeffsoftware.com</p>
