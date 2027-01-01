@@ -6,7 +6,7 @@ This is the "transaction with a marker item" approach in AWS's [Implement resour
 
 ## First, avoid needing it
 
-When the handler can work out the whole value and `SET` it, do that. Setting the same value twice is harmless and needs no marker. Use the marker only for values that are added to.
+When the handler can work out the value from the source records, such as the latest entry, `SET` that. Setting it twice is harmless and needs no marker. Use the marker when the new value depends on the stored one: `ADD`, or reading a total and setting total + change.
 
 ## The marker
 
@@ -19,6 +19,9 @@ const (
 	markerTTL   = 48 * time.Hour
 	maxAttempts = 5
 )
+
+// errNotApplied means an update's own condition failed, so nothing was written.
+var errNotApplied = errors.New("update condition failed")
 
 // applyOnce runs updates unless this event has already been applied.
 func (s *Service) applyOnce(ctx context.Context, eventID string, updates ...*types.Update) error {
@@ -43,11 +46,12 @@ func (s *Service) applyOnce(ctx context.Context, eventID string, updates ...*typ
 		if !errors.As(err, &cancelled) {
 			return fmt.Errorf("applying event %s: %w", eventID, err)
 		}
-		if len(cancelled.CancellationReasons) > 0 &&
-			aws.ToString(cancelled.CancellationReasons[0].Code) == "ConditionalCheckFailed" {
-			return nil // already applied
-		}
-		if !conflicted(cancelled) || attempt == maxAttempts {
+		switch {
+		case hasReason(cancelled.CancellationReasons[:min(1, len(cancelled.CancellationReasons))], "ConditionalCheckFailed"):
+			return nil // the marker exists: already applied
+		case hasReason(cancelled.CancellationReasons, "ConditionalCheckFailed"):
+			return errNotApplied
+		case !hasReason(cancelled.CancellationReasons, "TransactionConflict") || attempt == maxAttempts:
 			return fmt.Errorf("applying event %s: %w", eventID, err)
 		}
 		select {
@@ -58,25 +62,24 @@ func (s *Service) applyOnce(ctx context.Context, eventID string, updates ...*typ
 	}
 }
 
-// conflicted reports whether another write to the same items got in the way, which is safe to retry.
-func conflicted(c *types.TransactionCanceledException) bool {
-	for _, r := range c.CancellationReasons {
-		if aws.ToString(r.Code) == "TransactionConflict" {
-			return true
-		}
-	}
-	return false
+func hasReason(reasons []types.CancellationReason, code string) bool {
+	return slices.ContainsFunc(reasons, func(r types.CancellationReason) bool { return aws.ToString(r.Code) == code })
 }
 ```
 
 Put every count the event changes in the one call. A transaction can't touch the same item twice, so combine changes to one item into one update.
 
+`errNotApplied` means the count's own condition failed: the row is gone, or the count is already 0. Log it and carry on, since a retry would fail the same way.
+
+## Acting on the new count
+
+A transaction can't return the new value, and a repeat returns without changing anything. When something outside DynamoDB depends on the count, such as a limit flag in Cognito, read the count with a consistent read after `applyOnce` returns and set the flag from it every time. Compare with `>=`, not `==`, so a repeat after a failed Cognito call still sets it.
+
 ## Ways to get this wrong
 
 - **Marker and count as two separate writes.** A crash between them either loses the event or counts it twice.
-- **Treating every cancelled transaction as a repeat.** Only the marker's own reason, at index 0, means that. A conflict or a failed condition on the count would silently lose the event.
+- **Treating every cancelled transaction as a repeat.** Only the marker's own reason, at index 0, means that. Treating a conflict the same way would silently lose the event.
 - **Relying on `ClientRequestToken`.** It only recognizes a repeat for 10 minutes, and Lambda can retry for up to 24 hours.
-- **Reporting every failed record in a batch.** Lambda restarts from the earliest one, so stop at the first failure and return only that record.
 
 ## Cost and limits
 
